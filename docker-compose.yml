@@ -1,0 +1,33 @@
+services:
+  supertokens-db:
+    image: postgres:15-alpine
+    container_name: mte-supertokens-db
+    environment:
+      POSTGRES_USER: supertokens
+      POSTGRES_PASSWORD: supertokens_local_pass
+      POSTGRES_DB: supertokens_core
+    volumes:
+      - supertokens_db_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  supertokens:
+    image: registry.supertokens.io/supertokens/supertokens-postgresql:latest
+    container_name: mte-supertokens
+    depends_on:
+      - supertokens-db
+    environment:
+      POSTGRESQL_CONNECTION_URI: "postgresql://supertokens:supertokens_local_pass@supertokens-db:5432/supertokens_core"
+    ports:
+      - "3567:3567"
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  supertokens_db_data:
