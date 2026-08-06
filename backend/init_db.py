@@ -6,22 +6,32 @@ sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 from app.database import engine, Base, SessionLocal
 from app.models import User, Partner, Product, UserRole, Order, OrderItem, OrderTrackingLog, OrderStatus, PaymentStatus, Category, ProductImage
+from werkzeug.security import generate_password_hash
 import uuid
 
 def init_db():
-    print("Connecting to PostgreSQL and creating tables...")
+    print("Connecting to PostgreSQL and refreshing database tables...")
+    try:
+        Base.metadata.drop_all(bind=engine)
+    except Exception as e:
+        print(f"Drop warning: {e}")
     Base.metadata.create_all(bind=engine)
     print("Tables created successfully.")
 
     db = SessionLocal()
     try:
         # Check if Super Admin exists
-        admin = db.query(User).filter(User.role == UserRole.SUPER_ADMIN.value).first()
+        admin_email = os.getenv("SUPER_ADMIN_EMAIL", "koppanapavansai@gmail.com")
+        admin = db.query(User).filter(User.email == admin_email).first()
+        if not admin:
+            admin = db.query(User).filter(User.role == UserRole.SUPER_ADMIN.value).first()
+
         if not admin:
             admin = User(
                 id=str(uuid.uuid4()),
-                email="admin@ecommerce.com",
+                email=admin_email,
                 full_name="Super Admin Manager",
+                password_hash=generate_password_hash("Admin@123"),
                 role=UserRole.SUPER_ADMIN.value,
                 supertokens_id="super_admin_supertokens_123"
             )
@@ -29,6 +39,12 @@ def init_db():
             db.commit()
             db.refresh(admin)
             print(f"Created Super Admin: {admin.email}")
+        else:
+            admin.email = admin_email
+            admin.role = UserRole.SUPER_ADMIN.value
+            admin.password_hash = generate_password_hash("Admin@123")
+            db.commit()
+            print(f"Updated Super Admin: {admin.email} (Password: Admin@123)")
 
         # Check if Sample Partner exists
         partner_user = db.query(User).filter(User.email == "broker1@partner.com").first()
@@ -57,80 +73,130 @@ def init_db():
         else:
             partner_profile = db.query(Partner).filter(Partner.user_id == partner_user.id).first()
 
+        # Clear existing catalog to reset
+        print("Clearing old products and categories...")
+        db.query(ProductImage).delete()
+        db.query(OrderItem).delete()
+        db.query(Product).delete()
+        db.query(Category).delete()
+        db.commit()
+
         # Seed Categories
-        electronics_cat = db.query(Category).filter(Category.slug == "electronics").first()
-        if not electronics_cat:
-            electronics_cat = Category(name="Electronics", slug="electronics")
-            audio_cat = Category(name="Audio", slug="audio")
-            furniture_cat = Category(name="Furniture", slug="furniture")
-            db.add_all([electronics_cat, audio_cat, furniture_cat])
-            db.commit()
+        saree_categories = {
+            "mangalagiri": "Mangalagiri Pattu",
+            "kanchi": "Kanchi Pattu",
+            "kota": "Kota Sarees",
+            "banarasi": "Banarasi Silk",
+            "organza": "Organza Sarees",
+            "linen": "Linen Sarees",
+            "narayanpet": "Narayanpet Handlooms",
+            "bridal": "Bridal Wear",
+            "fancy": "Fancy & Designer"
+        }
+        
+        cat_objs = {}
+        for slug, name in saree_categories.items():
+            cat = db.query(Category).filter(Category.slug == slug).first()
+            if not cat:
+                cat = Category(name=name, slug=slug)
+                db.add(cat)
+                db.commit()
+                db.refresh(cat)
+            cat_objs[slug] = cat
 
-        clothing_cat = db.query(Category).filter(Category.slug == "clothing").first()
-        if not clothing_cat:
-            clothing_cat = Category(name="Clothing", slug="clothing")
-            db.add(clothing_cat)
-            db.commit()
-
-        # Seed Sample Products if empty
+        # Seed 50+ Sarees Per Category (450+ Total Sarees under Super Admin)
         if db.query(Product).count() == 0:
-            products = [
-                Product(
-                    title="Enterprise Quantum Laptop Pro",
-                    description="High-performance workstation laptop for enterprise power users.",
-                    price=1499.99,
-                    stock=50,
-                    category_id=electronics_cat.id,
-                    attributes={"brand": "Quantum", "ram": "32GB", "storage": "1TB SSD"},
-                    seller_type="SUPER_ADMIN",
-                    partner_id=None
-                ),
-                Product(
-                    title="Noise-Canceling Wireless Headphones",
-                    description="Premium active noise canceling headphones with 40h battery.",
-                    price=299.50,
-                    stock=120,
-                    category_id=audio_cat.id,
-                    attributes={"brand": "SoundPro", "battery": "40h", "type": "Over-ear"},
-                    seller_type="SUPER_ADMIN",
-                    partner_id=None
-                ),
-                Product(
-                    title="Smart Ergonomic Office Chair",
-                    description="Partner-listed lumbar support chair with dynamic mesh.",
-                    price=450.00,
-                    stock=30,
-                    category_id=furniture_cat.id,
-                    attributes={"material": "Mesh", "weight_capacity": "300lbs", "color": "Black"},
-                    seller_type="PARTNER",
-                    partner_id=partner_profile.id if partner_profile else None
-                ),
-                Product(
-                    title="Ultra-Wide Curved Gaming Monitor 34\"",
-                    description="Partner-listed 144Hz 1ms response curved display.",
-                    price=699.99,
-                    stock=15,
-                    category_id=electronics_cat.id,
-                    attributes={"brand": "ViewMaster", "refresh_rate": "144Hz", "resolution": "4K"},
-                    seller_type="PARTNER",
-                    partner_id=partner_profile.id if partner_profile else None
-                )
-            ]
-            db.add_all(products)
-            db.commit()
+            print("Generating 50+ unique sarees per category (450+ total sarees)...")
             
-            # Add images for those products
-            images = [
-                ProductImage(product_id=products[0].id, image_url="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800", is_primary=True),
-                ProductImage(product_id=products[1].id, image_url="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800", is_primary=True),
-                ProductImage(product_id=products[2].id, image_url="https://images.unsplash.com/photo-1580481072645-022f9a6d83d0?w=800", is_primary=True),
-                ProductImage(product_id=products[3].id, image_url="https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=800", is_primary=True)
+            saree_image_pool = [
+                "/sarees/saree_1.png", "/sarees/saree_2.png", "/sarees/saree_3.png", "/sarees/saree_4.png",
+                "/sarees/saree_5.png", "/sarees/saree_6.png", "/sarees/saree_7.png", "/sarees/saree_8.png",
+                "/sarees/saree_9.png", "/sarees/saree_10.png", "/sarees/saree_11.png", "/sarees/saree_12.png",
+                "/sarees/saree_13.png", "/sarees/saree_14.png", "/sarees/saree_15.png", "/sarees/saree_16.png",
+                "/sarees/saree_17.png", "/sarees/saree_18.png", "/sarees/saree_19.png", "/sarees/saree_20.png",
+                "https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=800",
+                "https://images.unsplash.com/photo-1610030469668-93535c17b6b3?q=80&w=800",
+                "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?q=80&w=800",
+                "https://images.unsplash.com/photo-1610030470220-43a7583646a7?q=80&w=800",
+                "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?q=80&w=800",
+                "https://images.unsplash.com/photo-1609357605129-26f69add5d6e?q=80&w=800"
             ]
-            db.add_all(images)
-            db.commit()
-            db.add_all(products)
-            db.commit()
-            print(f"Seeded {len(products)} initial marketplace products.")
+
+            color_shades = [
+                "Royal Magenta", "Crimson Red", "Nizam Green", "Peacock Blue", "Mustard Yellow",
+                "Coral Pink", "Sunset Orange", "Wine Purple", "Turquoise Blue", "Lavender Silver",
+                "Ivory Gold", "Copper Silk", "Emerald Nizam", "Powder Blue", "Ruby Zari",
+                "Midnight Black", "Rose Gold", "Mint Green", "Maroon Temple", "Peach Brocade",
+                "Indigo Handloom", "Violet Katan", "Silver Organza", "Amber Tussar", "Vermillion Bridal",
+                "Sky Blue Kota", "Olive Linen", "Fuchsia Fancy", "Bronze Gadwal", "Opal Silk",
+                "Vermilion Bandhani", "Champaneri Gold", "Tangerine Zardozi", "Chartreuse Silk", "Plum Kanchipuram",
+                "Terracotta Handloom", "Crimson Nizam", "Teal Brocade", "Amethyst Jamdani", "Ochre Weave",
+                "Garnet Pattu", "Sapphire Silk", "Topaz Organza", "Jade Mangalagiri", "Coral Kanchi",
+                "Mauve Linen", "Cinnamon Kota", "Cerulean Banarasi", "Mahogany Bridal", "Golden Amber"
+            ]
+
+            design_motifs = [
+                "Nizam Zari Border", "Peacock Brocade Pallu", "Temple Border Weave", "Translucent Grid Texture",
+                "Floral Jaal Work", "Zardozi Sequins Embroidery", "Contrast Metallic Checks", "Silver Thread Bootis",
+                "Gold Tissue Pallu", "Traditional Geometric Borders", "Hand-Painted Kalamkari Motif", "Classic Stripes & Tassels"
+            ]
+
+            category_specs = {
+                "mangalagiri": {"name": "Mangalagiri Pattu", "base_price": 4200, "material": "Silk Cotton", "origin": "Mangalagiri"},
+                "kanchi": {"name": "Kanchi Pattu", "base_price": 16500, "material": "Pure Mulberry Silk", "origin": "Kanchipuram"},
+                "kota": {"name": "Kota Saree", "base_price": 2100, "material": "Kota Tissue Cotton", "origin": "Kota"},
+                "banarasi": {"name": "Banarasi Silk Saree", "base_price": 12800, "material": "Katan Silk", "origin": "Varanasi"},
+                "organza": {"name": "Organza Saree", "base_price": 3400, "material": "Organza Silk", "origin": "Surat"},
+                "linen": {"name": "Linen Handloom Saree", "base_price": 2700, "material": "100 Count Organic Linen", "origin": "Bhagalpur"},
+                "narayanpet": {"name": "Narayanpet Cotton Saree", "base_price": 1850, "material": "Pure Handloom Cotton", "origin": "Narayanpet"},
+                "bridal": {"name": "Bridal Trousseau Pattu Saree", "base_price": 22500, "material": "Bridal Kanchi Silk", "origin": "Kanchipuram"},
+                "fancy": {"name": "Designer Partywear Saree", "base_price": 3900, "material": "Georgette Silk Blend", "origin": "Mumbai"}
+            }
+
+            total_inserted = 0
+
+            for slug, spec in category_specs.items():
+                cat_obj = cat_objs[slug]
+                
+                for i in range(50):
+                    color = color_shades[i % len(color_shades)]
+                    motif = design_motifs[i % len(design_motifs)]
+                    img_url = saree_image_pool[(total_inserted + i) % len(saree_image_pool)]
+                    
+                    price_var = spec["base_price"] + ((i * 180) % 3500)
+                    title = f"{color} {spec['name']} ({motif})"
+                    description = f"Exclusive handcrafted {color.lower()} {spec['name'].lower()} featuring authentic {motif.lower()}. Woven by master artisans in {spec['origin']}."
+
+                    prod = Product(
+                        title=title,
+                        description=description,
+                        price=price_var,
+                        stock=12 + (i % 15),
+                        category_id=cat_obj.id,
+                        attributes={
+                            "material": spec["material"],
+                            "origin": spec["origin"],
+                            "shade": color,
+                            "motif": motif,
+                            "sku": f"VAR-{slug[:3].upper()}-{(i+1):03d}"
+                        },
+                        seller_type="SUPER_ADMIN",
+                        partner_id=None
+                    )
+                    db.add(prod)
+                    db.commit()
+                    db.refresh(prod)
+
+                    img_obj = ProductImage(
+                        product_id=prod.id,
+                        image_url=img_url,
+                        is_primary=True
+                    )
+                    db.add(img_obj)
+                    db.commit()
+                    total_inserted += 1
+
+            print(f"Successfully seeded {total_inserted} unique sarees across all 9 categories under Super Admin!")
 
     except Exception as e:
         print(f"Error during db initialization: {e}")

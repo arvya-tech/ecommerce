@@ -48,23 +48,23 @@ def create_partner_invitation(email, company_name):
         invite_link = f"{Config.FRONTEND_URL}/accept-invite?token={invite.token}"
 
         # Send Partner Invitation Email via Resend
-        subject = f"Partner Invitation - Join OmniTrade Marketplace ({company_name})"
+        subject = f"Partner Invitation — Join Varnam Handlooms Marketplace ({company_name})"
         html_content = f"""
-        <div style="font-family: Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
+        <div style="font-family: Georgia, serif; max-width: 540px; margin: 0 auto; padding: 28px; border: 1px solid #E8D89A; border-radius: 20px; background-color: #FFFDF6;">
             <div style="text-align: center; margin-bottom: 20px;">
-                <h2 style="color: #0f172a; font-size: 22px; margin: 0;">OmniTrade Enterprise</h2>
-                <p style="color: #64748b; font-size: 13px; margin-top: 4px;">Broker Partner Invitation</p>
+                <h2 style="color: #1B3B22; font-size: 24px; margin: 0;">Varnam Handlooms</h2>
+                <p style="color: #B8860B; font-size: 11px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px;">Official Partner & Broker Invitation</p>
             </div>
             
-            <p style="color: #334155; font-size: 14px; line-height: 1.5;">You have been invited by the Super Admin to join OmniTrade Enterprise Marketplace as an official Broker Partner for <strong>{company_name}</strong>.</p>
+            <p style="color: #334155; font-size: 14px; line-height: 1.6; font-family: sans-serif;">You have been invited by the Super Admin to join Varnam Handlooms Marketplace as an official Partner for <strong>{company_name}</strong>.</p>
             
-            <p style="color: #334155; font-size: 14px; line-height: 1.5;">Click the button below to set up your account, choose your unique broker code, and activate your partner portal:</p>
+            <p style="color: #334155; font-size: 14px; line-height: 1.6; font-family: sans-serif;">Click the button below to set up your account, choose your unique partner code, and activate your portal:</p>
             
             <div style="text-align: center; margin: 28px 0;">
-                <a href="{invite_link}" style="background-color: #10b981; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);">Accept Partner Invitation</a>
+                <a href="{invite_link}" style="background-color: #1B3B22; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 999px; font-weight: bold; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; display: inline-block;">Accept Partner Invitation</a>
             </div>
             
-            <p style="color: #64748b; font-size: 12px; line-height: 1.5;">Or copy and paste this onboarding URL into your browser:<br/><span style="color: #059669; word-break: break-all;">{invite_link}</span></p>
+            <p style="color: #64748b; font-size: 12px; line-height: 1.5; font-family: sans-serif;">Or copy and paste this link into your browser:<br/><span style="color: #B8860B; word-break: break-all;">{invite_link}</span></p>
         </div>
         """
         

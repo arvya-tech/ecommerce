@@ -7,11 +7,16 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "super-secret-ecommerce-key-2026")
     SUPER_ADMIN_EMAIL = os.getenv("SUPER_ADMIN_EMAIL", "admin@ecommerce.com").lower()
     
-    # PostgreSQL with psycopg3 driver
-    DATABASE_URL = os.getenv(
+    _raw_db_url = os.getenv(
         "DATABASE_URL", 
         "postgresql+psycopg://postgres:Arvya2025@localhost:5432/ecommerce"
     )
+    if _raw_db_url.startswith("postgresql://"):
+        DATABASE_URL = _raw_db_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    elif _raw_db_url.startswith("postgres://"):
+        DATABASE_URL = _raw_db_url.replace("postgres://", "postgresql+psycopg://", 1)
+    else:
+        DATABASE_URL = _raw_db_url
     
     # SuperTokens Core URL
     SUPERTOKENS_CONNECTION_URI = os.getenv("SUPERTOKENS_CONNECTION_URI", "https://try.supertokens.io")

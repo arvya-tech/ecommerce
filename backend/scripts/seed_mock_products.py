@@ -15,11 +15,11 @@ def create_mock_data():
     try:
         # 1. Fetch or create categories
         categories_data = [
-            ("Electronics", "electronics"),
-            ("Clothing", "clothing"),
-            ("Home & Kitchen", "home-kitchen"),
-            ("Books", "books"),
-            ("Sports & Outdoors", "sports-outdoors")
+            ("Mangalagiri Pattu", "mangalagiri"),
+            ("Kanchi Pattu", "kanchi"),
+            ("Kota Sarees", "kota"),
+            ("Banarasi Silk", "banarasi"),
+            ("Organza Sarees", "organza")
         ]
         
         category_ids = []

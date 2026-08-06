@@ -20,7 +20,7 @@ def get_public_products(category_id=None, search=None, seller_type=None):
     finally:
         db.close()
 
-def create_product(user, title, description, price, stock, category_id, attributes, files):
+def create_product(user, title, description, price, stock, category_id, attributes, files, data=None):
     """Create a new product with correct seller_type and partner_id scoping"""
     db = SessionLocal()
     try:
@@ -49,7 +49,7 @@ def create_product(user, title, description, price, stock, category_id, attribut
         )
         db.add(product)
         
-        # Handle Images
+        # Handle Images (File Uploads OR Image URL String)
         if files:
             for idx, file in enumerate(files):
                 if file.filename:
@@ -64,6 +64,15 @@ def create_product(user, title, description, price, stock, category_id, attribut
                         db.add(img)
                     except ValueError as e:
                         return None, f"Image upload failed: {e}"
+        elif data and (data.get("image_url") or data.get("image")):
+            img_url = data.get("image_url") or data.get("image")
+            img = ProductImage(
+                product_id=product.id,
+                image_url=img_url,
+                is_primary=True,
+                display_order=0
+            )
+            db.add(img)
 
         db.commit()
         db.refresh(product)

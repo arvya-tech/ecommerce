@@ -24,7 +24,7 @@ export default function PartnerDashboardPage() {
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('199.99');
   const [stock, setStock] = useState('50');
-  const [category, setCategory] = useState('Electronics');
+  const [category, setCategory] = useState('Mangalagiri Pattu');
   const [imageUrl, setImageUrl] = useState('https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800');
   const [submitting, setSubmitting] = useState(false);
   const [msg, setMsg] = useState('');

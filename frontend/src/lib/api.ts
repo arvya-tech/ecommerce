@@ -2,9 +2,10 @@ import axios from 'axios';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
-export const getImageUrl = (url: string | undefined | null, fallback = '') => {
-  if (!url) return fallback;
-  if (url.startsWith('http') || url.startsWith('data:')) return url;
+export const getImageUrl = (url: string | undefined | null, fallback = '/sarees/saree_1.png') => {
+  const defaultFallback = '/sarees/saree_1.png';
+  if (!url || url === 'null' || url === 'undefined' || url.trim() === '') return fallback || defaultFallback;
+  if (url.startsWith('http') || url.startsWith('data:') || url.startsWith('/sarees/') || url.startsWith('/tiles/') || url.startsWith('/weave-cloth-')) return url;
   return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
 };
 

@@ -40,10 +40,14 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
         if (res.data.device_token) setDeviceToken(res.data.device_token);
         
         onSuccess(res.data.user);
-        
-        // Reset state for next open
         resetState();
         onClose();
+
+        if (res.data.user.role === 'SUPER_ADMIN') {
+          window.location.href = '/super-admin';
+        } else if (res.data.user.role === 'PARTNER') {
+          window.location.href = '/partner';
+        }
       }
     } catch (e: any) {
       setError(e.response?.data?.error || 'Authentication failed');
@@ -63,10 +67,14 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
       if (res.data.device_token) setDeviceToken(res.data.device_token);
       
       onSuccess(res.data.user);
-      
-      // Reset state for next open
       resetState();
       onClose();
+
+      if (res.data.user.role === 'SUPER_ADMIN') {
+        window.location.href = '/super-admin';
+      } else if (res.data.user.role === 'PARTNER') {
+        window.location.href = '/partner';
+      }
     } catch (e: any) {
       setError(e.response?.data?.error || 'Invalid OTP code');
     } finally {
@@ -89,7 +97,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-200">
       <div className="glass-panel max-w-md w-full p-6 relative border border-slate-200 bg-white shadow-2xl rounded-2xl">
         <button
           onClick={handleClose}

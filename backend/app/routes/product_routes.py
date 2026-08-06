@@ -61,7 +61,8 @@ def add_new_product():
         stock=data.get("stock", 100),
         category_id=data.get("category_id"),
         attributes=attributes,
-        files=files
+        files=files,
+        data=data
     )
     if error:
         return jsonify({"error": error}), 400

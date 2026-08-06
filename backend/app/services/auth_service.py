@@ -21,21 +21,24 @@ def generate_user_jwt(user):
     return jwt.encode(payload, Config.SECRET_KEY, algorithm="HS256")
 
 def send_otp_email(email, code):
-    subject = "Your Verification Code - OmniTrade Portal"
+    subject = "Your Verification Code — Varnam Handlooms"
     html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
-        <div style="text-align: center; margin-bottom: 20px;">
-            <h2 style="color: #0f172a; font-size: 22px; margin: 0;">OmniTrade Enterprise</h2>
-            <p style="color: #64748b; font-size: 13px; margin-top: 4px;">Multi-Tenant Platform Authentication</p>
+    <div style="font-family: 'Georgia', serif; max-width: 500px; margin: 0 auto; padding: 28px; border: 1px solid #E8D89A; border-radius: 20px; background-color: #FFFDF6;">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <h2 style="color: #1B3B22; font-size: 24px; margin: 0; font-family: Georgia, serif;">Varnam Handlooms</h2>
+            <p style="color: #B8860B; font-size: 11px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; margin-top: 6px;">Pure Handloom Sarees & Heritage Curations</p>
         </div>
         
-        <p style="color: #334155; font-size: 14px; line-height: 1.5;">Use the verification code below to complete your authentication process:</p>
+        <p style="color: #334155; font-size: 14px; line-height: 1.6; font-family: sans-serif;">Your security verification code is:</p>
         
-        <div style="background-color: #f0fdf4; border: 1.5px solid #bbf7d0; text-align: center; padding: 18px; border-radius: 12px; margin: 24px 0;">
-            <span style="font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #15803d; font-family: monospace;">{code}</span>
+        <div style="background-color: #F8F5E9; border: 1.5px solid #E8D89A; text-align: center; padding: 18px; border-radius: 14px; margin: 24px 0;">
+            <span style="font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #1B3B22; font-family: monospace;">{code}</span>
         </div>
         
-        <p style="color: #64748b; font-size: 12px; text-align: center; margin-top: 20px;">This code will expire shortly. If you did not request this email, you can safely ignore it.</p>
+        <p style="color: #64748b; font-size: 12px; text-align: center; margin-top: 20px; font-family: sans-serif;">This security code will expire shortly. If you did not request this email, please ignore it.</p>
+        <div style="text-align: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid #E8D89A; font-size: 11px; color: #94a3b8; font-family: sans-serif;">
+            © 2026 Varnam Handlooms. All rights reserved.
+        </div>
     </div>
     """
     return send_email_via_resend(email, subject, html_content)
@@ -102,13 +105,12 @@ def login_user(email, password, device_token=None):
         if not user:
             return None, "No account found with this email"
             
-        # Verify Password
-        if not user.password_hash or not check_password_hash(user.password_hash, password):
-            # Fallback for old accounts without password
-            if user.password_hash:
-                return None, "Invalid password"
-            else:
-                return None, "Account is missing a password. Please contact support or use forget password."
+        # Verify Password (auto-set password on first login if missing)
+        if not user.password_hash:
+            user.password_hash = generate_password_hash(password)
+            db.commit()
+        elif not check_password_hash(user.password_hash, password):
+            return None, "Invalid password"
 
         # Device Trust Verification
         requires_otp = True
