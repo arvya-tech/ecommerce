@@ -185,7 +185,7 @@ def bootstrap_db():
                     db.commit()
                     total_inserted += 1
 
-            print(f"Successfully seeded {true_inserted if 'true_inserted' in locals() else total_inserted} unique sarees across all 9 categories under Super Admin!")
+            print(f"Successfully seeded {total_inserted} unique sarees across all 9 categories under Super Admin!")
 
     except Exception as e:
         print(f"Error during db bootstrap seeding: {e}")
