@@ -25,9 +25,48 @@ services:
     networks:
       - app-network
 
+  db:
+    image: postgres:15-alpine
+    container_name: mte-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Arvya2025
+      POSTGRES_DB: ecommerce
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mte-backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+      - supertokens
+    env_file:
+      - ./backend/.env
+    environment:
+      # Route database and auth traffic through local docker network hostnames, overriding localhost values inside the container
+      - DATABASE_URL=postgresql+psycopg://postgres:Arvya2025@db:5432/ecommerce
+      - SUPERTOKENS_CONNECTION_URI=http://supertokens:3567
+    volumes:
+      - backend_uploads:/app/static/uploads/products
+    restart: unless-stopped
+    networks:
+      - app-network
+
 networks:
   app-network:
     driver: bridge
 
 volumes:
   supertokens_db_data:
+  db_data:
+  backend_uploads:

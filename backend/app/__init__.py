@@ -14,7 +14,12 @@ def create_app():
     app.config.from_object(Config)
 
     # Enable CORS for Next.js frontend
-    CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000"], supports_credentials=True)
+    frontend_url = app.config.get("FRONTEND_URL")
+    origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    if frontend_url and frontend_url not in origins:
+        origins.append(frontend_url)
+    
+    CORS(app, origins=origins, supports_credentials=True)
 
     # Register API Blueprints
     app.register_blueprint(auth_bp)
