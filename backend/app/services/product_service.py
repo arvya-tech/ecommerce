@@ -1,4 +1,5 @@
 import uuid
+from sqlalchemy.orm import Session, joinedload
 from app.database import SessionLocal
 from app.models import Product, Partner, UserRole, ProductImage
 from app.services.storage_service import storage_service
@@ -7,7 +8,8 @@ def get_public_products(category_id=None, search=None, seller_type=None):
     """Retrieve catalog products with optional category, search, or seller filter"""
     db = SessionLocal()
     try:
-        query = db.query(Product).filter(Product.is_active == True)
+        # Resolve N+1 query loading issue by eager loading the product images
+        query = db.query(Product).options(joinedload(Product.images)).filter(Product.is_active == True)
         if category_id and category_id != "All":
             query = query.filter(Product.category_id == category_id)
         if search:

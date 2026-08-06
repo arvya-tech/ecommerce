@@ -31,4 +31,4 @@ echo "Running migrations..."
 python migrate_db.py
 
 echo "Starting Flask Backend Server with Gunicorn..."
-exec gunicorn -w 4 -b 0.0.0.0:5000 "run:app"
+exec gunicorn -w 1 --threads 4 -b 0.0.0.0:5000 "run:app"
