@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://139.59.23.245:5000';
 
 export const getImageUrl = (url: string | undefined | null, fallback = '/sarees/saree_1.png') => {
   const defaultFallback = '/sarees/saree_1.png';
