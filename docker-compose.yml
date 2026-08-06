@@ -1,33 +1,30 @@
+version: '3.8'
+
 services:
-  supertokens-db:
-    image: postgres:15-alpine
-    container_name: mte-supertokens-db
-    environment:
-      POSTGRES_USER: supertokens
-      POSTGRES_PASSWORD: supertokens_local_pass
-      POSTGRES_DB: supertokens_core
-    volumes:
-      - supertokens_db_data:/var/lib/postgresql/data
-    restart: unless-stopped
-    networks:
-      - app-network
-
-  supertokens:
-    image: registry.supertokens.io/supertokens/supertokens-postgresql:latest
-    container_name: mte-supertokens
-    depends_on:
-      - supertokens-db
-    environment:
-      POSTGRESQL_CONNECTION_URI: "postgresql://supertokens:supertokens_local_pass@supertokens-db:5432/supertokens_core"
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     ports:
-      - "3567:3567"
-    restart: unless-stopped
-    networks:
-      - app-network
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=super-secret-ecommerce-key-2026
+      - DATABASE_URL=postgresql://founding_legals_user:RcBLYTJ9gQQx32WbhLpt9ak8WwDrAQtL@dpg-d9ot9q3m8hqs739rnjgg-a.oregon-postgres.render.com/founding_legals
+      - SUPER_ADMIN_EMAIL=koppanapavansai@gmail.com
+      - RAZORPAY_KEY_ID=rzp_test_SxYlFVaDta2RsO
+      - RAZORPAY_KEY_SECRET=XEOUVGvFXE0h7yqMd00J3tSZ
+      - BLOB_READ_WRITE_TOKEN=vercel_blob_rw_6HRNJZAwReKWUZZV_5XYw1Qa5jN3QUQXy6z3YSrse1tI49n
 
-networks:
-  app-network:
-    driver: bridge
-
-volumes:
-  supertokens_db_data:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:5000
+      - NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_SxYlFVaDta2RsO
+      - BLOB_READ_WRITE_TOKEN=vercel_blob_rw_6HRNJZAwReKWUZZV_5XYw1Qa5jN3QUQXy6z3YSrse1tI49n
+      - NEXT_PUBLIC_APP_NAME=Varnam Handlooms
+    depends_on:
+      - backend
