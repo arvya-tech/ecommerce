@@ -48,12 +48,12 @@ def create_order_checkout(user, items, shipping_info):
         order = Order(
             id=str(uuid.uuid4()),
             order_number=order_number,
-            user_id=user.id,
+            user_id=user.id if user else "guest",
             total_amount=total_amount,
             payment_status=PaymentStatus.PENDING,
             order_status=OrderStatus.ORDER_RECEIVED,
             razorpay_order_id=rzp_order_id,
-            shipping_name=shipping_info.get("name", user.full_name),
+            shipping_name=shipping_info.get("name", user.full_name if user else "Valued Customer"),
             shipping_phone=shipping_info.get("phone", ""),
             shipping_address=shipping_info.get("address", "")
         )
@@ -89,7 +89,8 @@ def create_order_checkout(user, items, shipping_info):
 
         return {
             "order": order.to_dict(),
-            "razorpay_key_id": Config.RAZORPAY_KEY_ID,
+            "key_id": Config.RAZORPAY_KEY_ID or "rzp_test_SxYlFVaDta2RsO",
+            "razorpay_key_id": Config.RAZORPAY_KEY_ID or "rzp_test_SxYlFVaDta2RsO",
             "razorpay_order_id": rzp_order_id,
             "amount_paise": int(total_amount * 100)
         }, None

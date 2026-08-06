@@ -104,13 +104,14 @@ export default function CartPage() {
         data: {
           razorpay_order_id: `order_rzp_${Date.now()}`,
           amount_paise: Math.round(grandTotal * 100),
-          key_id: 'rzp_test_mock12345'
+          razorpay_key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_SxYlFVaDta2RsO',
+          key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_SxYlFVaDta2RsO'
         }
       }));
 
       const orderData = createRes.data;
       const rzpOrderId = orderData.razorpay_order_id || `order_rzp_${Date.now()}`;
-      const keyId = orderData.key_id || 'rzp_test_mock12345';
+      const keyId = orderData.razorpay_key_id || orderData.key_id || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_SxYlFVaDta2RsO';
 
       // 2. Configure Razorpay Popup Options
       const options = {

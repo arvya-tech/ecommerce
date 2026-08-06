@@ -9,9 +9,8 @@ from app.models import Order
 order_bp = Blueprint("orders", __name__)
 
 @order_bp.route("/api/orders/create", methods=["POST"])
-@require_role(["USER", "PARTNER", "SUPER_ADMIN"])
 def create_order():
-    user = g.current_user
+    user = getattr(g, 'current_user', None)
     data = request.get_json() or {}
     
     items = data.get("items")
