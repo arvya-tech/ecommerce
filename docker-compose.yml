@@ -52,10 +52,6 @@ services:
       - supertokens
     env_file:
       - ./backend/.env
-    environment:
-      # Route database and auth traffic through local docker network hostnames, overriding localhost values inside the container
-      - DATABASE_URL=postgresql+psycopg://postgres:Arvya2025@db:5432/ecommerce
-      - SUPERTOKENS_CONNECTION_URI=http://supertokens:3567
     volumes:
       - backend_uploads:/app/static/uploads/products
     restart: unless-stopped
