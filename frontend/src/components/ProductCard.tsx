@@ -62,7 +62,7 @@ export default function ProductCard({ product, onAddToCart, onViewDetails }: Pro
         />
 
         {/* Top Right Floating Action Capsule Bar (Touch Mobile Friendly) */}
-        <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-xs rounded-2xl shadow-md p-1.5 flex flex-col gap-2 text-slate-700 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 z-10">
+        <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-xs rounded-2xl shadow-md p-1.5 flex flex-col gap-2 text-slate-700 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 z-1">
           
           {/* Compare / Shuffle Icon */}
           <button 

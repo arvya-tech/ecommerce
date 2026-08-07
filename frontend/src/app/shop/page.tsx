@@ -10,7 +10,7 @@ import ProductModal from '@/components/ProductModal';
 import api, { getAuthToken, removeAuthToken } from '@/lib/api';
 import { getCart, addToCartHelper, removeFromCartHelper, updateCartQuantityHelper } from '@/lib/cartHelper';
 import { Product, User, Category } from '@/lib/types';
-import { LayoutGrid, Grid3X3, Grid2X2, ArrowDown, SlidersHorizontal, Check } from 'lucide-react';
+import { LayoutGrid, Grid3X3, Grid2X2, ArrowDown, SlidersHorizontal, Check, X } from 'lucide-react';
 
 export default function ShopPage() {
   const router = useRouter();
@@ -28,6 +28,7 @@ export default function ShopPage() {
   const [sortBy, setSortBy] = useState<string>('default');
   const [perPage, setPerPage] = useState<number>(24);
   const [gridCols, setGridCols] = useState<number>(3); // 3 or 4 cols
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
 
   // Modals & Cart
   const [cart, setCart] = useState<{ product: Product; quantity: number }[]>([]);
@@ -226,8 +227,8 @@ export default function ShopPage() {
           
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             
-            {/* ── LEFT SIDEBAR FILTERS (Reference Image 2) ────────────────── */}
-            <aside className="sticky top-24 self-start space-y-8 bg-[#FFFDF8] p-6 rounded-2xl border border-[#E8D89A]/60 h-fit shadow-xs">
+            {/* ── LEFT SIDEBAR FILTERS (Desktop Only: Reference Image 2) ────────────────── */}
+            <aside className="hidden lg:block lg:sticky lg:top-24 self-start space-y-8 bg-[#FFFDF8] p-6 rounded-2xl border border-[#E8D89A]/60 h-fit shadow-xs">
               
               <div className="flex items-center justify-between pb-4 border-b border-slate-200">
                 <h3 className="font-serif font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -326,25 +327,39 @@ export default function ShopPage() {
             <div className="lg:col-span-3 space-y-6">
               
               {/* Controls Bar (Results Count, Real-Time Show Per Page, Grid Switcher, Sorting) */}
-              <div className="sticky top-24 z-20 flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-[#E8D89A]/60 text-xs font-sans text-slate-600 shadow-sm">
+              <div className="sticky top-20 lg:top-24 z-30 flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-white border border-[#E8D89A]/80 text-xs font-sans text-slate-600 shadow-md">
                 
-                {/* Result Count */}
-                <div>
-                  Showing <span className="font-bold text-slate-900">1–{Math.min(products.length, perPage)}</span> of <span className="font-bold text-slate-900">{products.length}</span> Results
+                {/* Result Count & Mobile Filter Trigger */}
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileFilterOpen(true)}
+                    className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E6004C] text-white rounded-xl text-xs font-bold shadow-2xs hover:bg-[#c40040] transition-colors"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Filters</span>
+                    {(selectedCategory !== 'All' || onSaleOnly || inStockOnly || priceMax < 37500) && (
+                      <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                    )}
+                  </button>
+
+                  <div>
+                    Showing <span className="font-bold text-slate-900">1–{Math.min(products.length, perPage)}</span> of <span className="font-bold text-slate-900">{products.length}</span> Results
+                  </div>
                 </div>
 
                 {/* Right Tools Group */}
-                <div className="flex flex-wrap items-center gap-6">
+                <div className="flex flex-wrap items-center gap-4 sm:gap-6">
                   
                   {/* Real-Time View Per Page Trigger */}
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-700">Show :</span>
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <span className="font-semibold text-slate-700 hidden sm:inline">Show :</span>
                     {[9, 12, 18, 24].map(num => (
                       <button
                         key={num}
                         type="button"
                         onClick={() => setPerPage(num)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                        className={`px-2 py-1 rounded-lg text-xs font-bold transition-all ${
                           perPage === num 
                             ? 'bg-[#E6004C] text-white shadow-2xs' 
                             : 'text-slate-600 hover:text-black hover:bg-slate-100'
@@ -376,11 +391,11 @@ export default function ShopPage() {
                   </div>
 
                   {/* Sorting Dropdown */}
-                  <div className="border-l border-slate-200 pl-4">
+                  <div className="border-l border-slate-200 pl-2 sm:pl-4">
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value)}
-                      className="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:border-[#B8860B]"
+                      className="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:border-[#B8860B]"
                     >
                       <option value="default">Default sorting</option>
                       <option value="price-low">Price: Low to High</option>
@@ -428,17 +443,12 @@ export default function ShopPage() {
               ) : (
                 <div className={`grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-${gridCols === 4 ? '4' : '3'} gap-3 sm:gap-6`}>
                   {products.slice(0, perPage).map(product => (
-                    <div key={product.id} className="flex flex-col h-full">
-                      <ProductCard
-                        product={product}
-                        onAddToCart={handleAddToCart}
-                        onViewDetails={setSelectedProduct}
-                      />
-                      <div className="mt-2 p-2.5 rounded-xl bg-[#FFFDF6] border border-[#E8D89A] flex items-center justify-between text-[11px] text-[#B8860B]">
-                        <span className="font-semibold">Match with Sale Collection</span>
-                        <span className="text-[10px] font-bold bg-[#B8860B] text-white px-2 py-0.5 rounded-full">90% OFF 2nd</span>
-                      </div>
-                    </div>
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onAddToCart={handleAddToCart}
+                      onViewDetails={setSelectedProduct}
+                    />
                   ))}
                 </div>
               )}
@@ -483,6 +493,120 @@ export default function ShopPage() {
         onRemoveItem={(id) => removeFromCartHelper(id)}
         onUpdateQuantity={(id, delta) => updateCartQuantityHelper(id, delta)}
       />
+
+      {/* ── MOBILE FILTER DRAWER MODAL ────────────────────────────────────── */}
+      {isMobileFilterOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end animate-in fade-in duration-200 lg:hidden">
+          <div className="w-full max-w-sm bg-[#FFFDF8] h-full overflow-y-auto p-6 flex flex-col justify-between space-y-6 shadow-2xl">
+            
+            {/* Drawer Header */}
+            <div className="space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+                <h3 className="font-serif font-bold text-lg text-slate-900 flex items-center gap-2">
+                  <SlidersHorizontal className="w-4 h-4 text-[#B8860B]" /> Filter Catalog
+                </h3>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setSelectedCategory('All');
+                      setPriceMax(37500);
+                      setOnSaleOnly(false);
+                      setInStockOnly(false);
+                    }}
+                    className="text-[11px] text-[#B8860B] hover:underline font-semibold"
+                  >
+                    Reset All
+                  </button>
+                  <button
+                    onClick={() => setIsMobileFilterOpen(false)}
+                    className="p-1 rounded-full text-slate-400 hover:text-black hover:bg-slate-100"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Price Filter */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">Filter By Price</label>
+                  <span className="text-[10px] font-mono font-bold text-[#E6004C] bg-[#FFF5F8] px-2 py-0.5 rounded-full border border-rose-200">
+                    Max: ₹{priceMax.toLocaleString()}
+                  </span>
+                </div>
+
+                <input
+                  type="range"
+                  min={650}
+                  max={37500}
+                  step={500}
+                  value={priceMax}
+                  onChange={(e) => setPriceMax(Number(e.target.value))}
+                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#E6004C]"
+                />
+
+                <div className="flex items-center justify-between text-xs font-sans font-bold text-slate-700">
+                  <span className="px-3 py-1 rounded-full bg-[#FFFDF6] border border-[#E8D89A] text-[11px] font-mono">
+                    ₹650 — ₹{priceMax.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+
+              {/* Categories */}
+              <div className="space-y-2 pt-2 border-t border-slate-200">
+                <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">Categories</label>
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:border-[#B8860B] font-sans"
+                >
+                  <option value="All">All Categories</option>
+                  {categories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Stock Status */}
+              <div className="space-y-3 pt-2 border-t border-slate-200">
+                <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">Stock Status</label>
+                <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={onSaleOnly}
+                    onChange={(e) => setOnSaleOnly(e.target.checked)}
+                    className="w-4 h-4 rounded-md accent-[#E6004C]"
+                  />
+                  <span>On Sale</span>
+                </label>
+                <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={inStockOnly}
+                    onChange={(e) => setInStockOnly(e.target.checked)}
+                    className="w-4 h-4 rounded-md accent-[#E6004C]"
+                  />
+                  <span>In Stock</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Apply Filters Footer CTA */}
+            <div className="pt-4 border-t border-slate-200 space-y-3">
+              <button
+                onClick={() => {
+                  fetchFilteredProducts();
+                  setIsMobileFilterOpen(false);
+                }}
+                className="w-full py-3.5 bg-[#E6004C] text-white rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-md hover:bg-[#c40040] transition-colors"
+              >
+                Apply Filters ({products.length} Sarees)
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
 
     </div>
   );
