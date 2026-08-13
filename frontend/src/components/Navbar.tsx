@@ -117,7 +117,7 @@ export default function Navbar({
           top: 0;
           z-index: 100;
         }
-        .ms-main-header.scrolled { box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+        .ms-main-header.scrolled { box-shadow: 0 4px 25px rgba(0,0,0,0.08); background: #ffffff !important; }
         .ms-header-inner {
           max-width: 1360px;
           margin: 0 auto;

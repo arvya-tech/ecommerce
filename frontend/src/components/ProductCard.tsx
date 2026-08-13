@@ -16,7 +16,7 @@ export default function ProductCard({ product, onAddToCart, onViewDetails }: Pro
   const router = useRouter();
   const [wished, setWished] = useState(false);
   const [added, setAdded] = useState(false);
-  const [btnHovered, setBtnHovered] = useState(false);
+  const [isTouched, setIsTouched] = useState(false);
 
   const handleCardClick = () => {
     if (onViewDetails) {
@@ -43,12 +43,20 @@ export default function ProductCard({ product, onAddToCart, onViewDetails }: Pro
   };
 
   return (
-    <div className="flex flex-col items-center text-center group w-full">
+    <div 
+      className="flex flex-col items-center text-center group w-full relative"
+      onMouseEnter={() => setIsTouched(true)}
+      onMouseLeave={() => setIsTouched(false)}
+    >
       
-      {/* ── IMAGE CONTAINER WITH HOVER CAPSULE ────────────────────────── */}
+      {/* ── IMAGE CONTAINER WITH HOVER/TOUCH CAPSULE ────────────────────────── */}
       <div 
         className="relative w-full aspect-[4/4.6] rounded-2xl overflow-hidden bg-[#F4F4F4] cursor-pointer shadow-2xs group-hover:shadow-md transition-all duration-300"
-        onClick={() => router.push(`/product/${product.id}`)}
+        onClick={handleCardClick}
+        onTouchStart={(e) => {
+          // Toggle capsule on mobile touch specifically for this card
+          setIsTouched(prev => !prev);
+        }}
       >
         {/* Product Saree Image */}
         <img 
@@ -61,23 +69,31 @@ export default function ProductCard({ product, onAddToCart, onViewDetails }: Pro
           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
         />
 
-        {/* Top Right Floating Action Capsule Bar (Touch Mobile Friendly) */}
-        <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-xs rounded-2xl shadow-md p-1.5 flex flex-col gap-2 text-slate-700 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 z-1">
+        {/* Top Right Floating Action Capsule Bar — Appears ONLY when THIS card is hovered or touched */}
+        <div 
+          className={`absolute top-3 right-3 bg-white rounded-2xl shadow-xl p-1.5 flex flex-col gap-2 text-slate-700 transition-all duration-300 transform z-10 border border-[#E8D89A]/80 ${
+            isTouched 
+              ? 'opacity-100 pointer-events-auto translate-x-0' 
+              : 'opacity-0 pointer-events-none translate-x-2 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-x-0'
+          }`}
+          onClick={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+        >
           
-          {/* Compare / Shuffle Icon */}
+          {/* Compare Icon */}
           <button 
             type="button"
-            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#FFFDF6] hover:text-[#B8860B] hover:scale-110 transition-all cursor-pointer"
             title="Compare Saree"
             onClick={(e) => { e.stopPropagation(); }}
           >
-            <ArrowLeftRight className="w-3.5 h-3.5 text-slate-700" />
+            <ArrowLeftRight className="w-3.5 h-3.5" />
           </button>
 
           {/* Quick View Search Icon */}
           <button 
             type="button"
-            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#FFF5F8] hover:text-[#E6004C] hover:scale-110 transition-all cursor-pointer"
             title="Quick View Modal"
             onClick={(e) => { 
               e.stopPropagation(); 
@@ -85,17 +101,17 @@ export default function ProductCard({ product, onAddToCart, onViewDetails }: Pro
               else router.push(`/product/${product.id}`); 
             }}
           >
-            <Search className="w-3.5 h-3.5 text-slate-700" />
+            <Search className="w-3.5 h-3.5" />
           </button>
 
           {/* Wishlist Heart Icon */}
           <button 
             type="button"
-            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#FFF5F8] hover:scale-110 transition-all cursor-pointer"
             title="Add to Wishlist"
             onClick={(e) => { e.stopPropagation(); setWished(!wished); }}
           >
-            <Heart className={`w-3.5 h-3.5 ${wished ? 'fill-[#E6004C] text-[#E6004C]' : 'text-slate-700'}`} />
+            <Heart className={`w-3.5 h-3.5 ${wished ? 'fill-[#E6004C] text-[#E6004C]' : 'text-slate-700 hover:text-[#E6004C]'}`} />
           </button>
 
         </div>
@@ -135,20 +151,17 @@ export default function ProductCard({ product, onAddToCart, onViewDetails }: Pro
           ₹{priceVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
 
-        {/* Dark Green Pill Button morphing into Shopping Cart Icon Circle on Hover (Stable Anti-Flicker Container) */}
+        {/* Modern Premium Add to Cart Button */}
         <div 
-          className="w-36 h-10 flex items-center justify-center cursor-pointer relative"
-          onMouseEnter={() => setBtnHovered(true)}
-          onMouseLeave={() => setBtnHovered(false)}
+          className="w-full max-w-[155px] pt-1 flex items-center justify-center cursor-pointer"
           onClick={handleCartClick}
         >
-          <div
-            className={`transition-all duration-300 shadow-2xs flex items-center justify-center ${
+          <button
+            type="button"
+            className={`w-full py-2.5 px-4 rounded-full transition-all duration-300 shadow-sm hover:shadow-md flex items-center justify-center gap-2 font-sans text-xs font-extrabold uppercase tracking-wider ${
               added
-                ? 'px-5 py-2 rounded-full bg-[#E6004C] text-white font-sans text-xs font-bold'
-                : btnHovered
-                ? 'w-10 h-10 rounded-full bg-[#122A17] text-white shadow-md scale-105'
-                : 'px-5 py-2 rounded-full bg-[#1B3B22] text-white font-sans text-xs font-bold'
+                ? 'bg-[#E6004C] text-white'
+                : 'bg-[#1B3B22] text-white hover:bg-[#E6004C] hover:scale-[1.03]'
             }`}
             title="Add to Cart"
           >
@@ -156,12 +169,13 @@ export default function ProductCard({ product, onAddToCart, onViewDetails }: Pro
               <span className="flex items-center gap-1.5 font-sans text-xs font-bold">
                 <Check className="w-3.5 h-3.5" /> Added
               </span>
-            ) : btnHovered ? (
-              <ShoppingCart className="w-4 h-4 text-white" />
             ) : (
-              <span>Add to Cart</span>
+              <>
+                <ShoppingCart className="w-3.5 h-3.5 text-white shrink-0" />
+                <span>Add to Cart</span>
+              </>
             )}
-          </div>
+          </button>
         </div>
 
       </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -10,7 +10,14 @@ import ProductModal from '@/components/ProductModal';
 import api, { getAuthToken, removeAuthToken } from '@/lib/api';
 import { getCart, addToCartHelper, removeFromCartHelper, updateCartQuantityHelper } from '@/lib/cartHelper';
 import { Product, User, Category } from '@/lib/types';
-import { LayoutGrid, Grid3X3, Grid2X2, ArrowDown, SlidersHorizontal, Check, X } from 'lucide-react';
+import { LayoutGrid, Grid3X3, Grid2X2, ArrowDown, SlidersHorizontal, Check, X, ChevronDown } from 'lucide-react';
+
+const SORT_OPTIONS = [
+  { value: 'default',    label: 'Default sorting' },
+  { value: 'price-low',  label: 'Price: Low to High' },
+  { value: 'price-high', label: 'Price: High to Low' },
+  { value: 'newest',     label: 'Newest Arrivals' },
+];
 
 export default function ShopPage() {
   const router = useRouter();
@@ -29,6 +36,25 @@ export default function ShopPage() {
   const [perPage, setPerPage] = useState<number>(24);
   const [gridCols, setGridCols] = useState<number>(3); // 3 or 4 cols
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
+  const [isSortOpen, setIsSortOpen] = useState<boolean>(false);
+  const sortRef = useRef<HTMLDivElement>(null);
+
+  const [isCatOpen, setIsCatOpen] = useState<boolean>(false);
+  const catRef = useRef<HTMLDivElement>(null);
+
+  // Click outside to close dropdowns
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+        setIsSortOpen(false);
+      }
+      if (catRef.current && !catRef.current.contains(e.target as Node)) {
+        setIsCatOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Modals & Cart
   const [cart, setCart] = useState<{ product: Product; quantity: number }[]>([]);
@@ -228,7 +254,7 @@ export default function ShopPage() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             
             {/* ── LEFT SIDEBAR FILTERS (Desktop Only: Reference Image 2) ────────────────── */}
-            <aside className="hidden lg:block lg:sticky lg:top-24 self-start space-y-8 bg-[#FFFDF8] p-6 rounded-2xl border border-[#E8D89A]/60 h-fit shadow-xs">
+            <aside className="hidden lg:block lg:sticky lg:top-[92px] self-start space-y-8 bg-[#FFFDF8] p-6 rounded-2xl border border-[#E8D89A]/60 h-fit shadow-xs">
               
               <div className="flex items-center justify-between pb-4 border-b border-slate-200">
                 <h3 className="font-serif font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -281,19 +307,51 @@ export default function ShopPage() {
                 </div>
               </div>
 
-              {/* 2. Categories Dropdown */}
-              <div className="space-y-2">
+              {/* 2. Custom Modern Categories Dropdown */}
+              <div className="space-y-2 relative" ref={catRef}>
                 <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">Categories</label>
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:border-[#B8860B] font-sans"
+                <button
+                  type="button"
+                  onClick={() => setIsCatOpen(!isCatOpen)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-300 hover:border-[#B8860B] rounded-xl text-xs text-slate-800 flex items-center justify-between transition-colors shadow-2xs cursor-pointer"
                 >
-                  <option value="All">All Categories</option>
-                  {categories.map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
-                </select>
+                  <span className="font-medium">
+                    {selectedCategory === 'All' ? 'All Categories' : categories.find(c => c.id === selectedCategory)?.name || 'Select Category'}
+                  </span>
+                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isCatOpen ? 'rotate-180 text-[#E6004C]' : ''}`} />
+                </button>
+
+                {isCatOpen && (
+                  <div className="absolute left-0 right-0 top-[calc(100%+4px)] bg-white border border-[#E8D89A]/80 rounded-2xl shadow-xl p-1.5 z-40 max-h-56 overflow-y-auto space-y-0.5 animate-in fade-in slide-in-from-top-2 duration-150">
+                    <button
+                      type="button"
+                      onClick={() => { setSelectedCategory('All'); setIsCatOpen(false); }}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+                        selectedCategory === 'All' ? 'bg-rose-50 text-[#E6004C]' : 'text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span>All Categories</span>
+                      {selectedCategory === 'All' && <Check className="w-3.5 h-3.5 text-[#E6004C]" />}
+                    </button>
+
+                    {categories.map(cat => {
+                      const isSel = selectedCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => { setSelectedCategory(cat.id); setIsCatOpen(false); }}
+                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+                            isSel ? 'bg-rose-50 text-[#E6004C]' : 'text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span>{cat.name}</span>
+                          {isSel && <Check className="w-3.5 h-3.5 text-[#E6004C]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* 3. Stock & Sale Checkboxes */}
@@ -327,10 +385,10 @@ export default function ShopPage() {
             <div className="lg:col-span-3 space-y-6">
               
               {/* Controls Bar (Results Count, Real-Time Show Per Page, Grid Switcher, Sorting) */}
-              <div className="sticky top-20 lg:top-24 z-30 flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-white border border-[#E8D89A]/80 text-xs font-sans text-slate-600 shadow-md">
+              <div className="sticky top-[52px] lg:top-[92px] z-30 flex items-center justify-between gap-2 p-2.5 sm:p-4 rounded-none lg:rounded-2xl bg-white border-b border-[#E8D89A]/80 lg:border lg:shadow-sm text-xs font-sans text-slate-600 transition-all">
                 
                 {/* Result Count & Mobile Filter Trigger */}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setIsMobileFilterOpen(true)}
@@ -343,16 +401,16 @@ export default function ShopPage() {
                     )}
                   </button>
 
-                  <div>
-                    Showing <span className="font-bold text-slate-900">1–{Math.min(products.length, perPage)}</span> of <span className="font-bold text-slate-900">{products.length}</span> Results
+                  <div className="text-[11px] sm:text-xs">
+                    Showing <span className="font-bold text-slate-900">1–{Math.min(products.length, perPage)}</span> of <span className="font-bold text-slate-900">{products.length}</span> <span className="hidden xs:inline">Results</span>
                   </div>
                 </div>
 
                 {/* Right Tools Group */}
-                <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+                <div className="flex items-center gap-2 sm:gap-6">
                   
-                  {/* Real-Time View Per Page Trigger */}
-                  <div className="flex items-center gap-1.5 sm:gap-2">
+                  {/* Real-Time View Per Page Trigger (Hidden on Mobile) */}
+                  <div className="hidden lg:flex items-center gap-1.5 sm:gap-2">
                     <span className="font-semibold text-slate-700 hidden sm:inline">Show :</span>
                     {[9, 12, 18, 24].map(num => (
                       <button
@@ -370,8 +428,8 @@ export default function ShopPage() {
                     ))}
                   </div>
 
-                  {/* Grid Column Switcher */}
-                  <div className="hidden sm:flex items-center gap-1.5 border-l border-slate-200 pl-4">
+                  {/* Grid Column Switcher (Hidden on Mobile) */}
+                  <div className="hidden lg:flex items-center gap-1.5 border-l border-slate-200 pl-4">
                     <button
                       type="button"
                       onClick={() => setGridCols(3)}
@@ -390,18 +448,45 @@ export default function ShopPage() {
                     </button>
                   </div>
 
-                  {/* Sorting Dropdown */}
-                  <div className="border-l border-slate-200 pl-2 sm:pl-4">
-                    <select
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value)}
-                      className="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:border-[#B8860B]"
+                  {/* Modern Interactive Sorting Dropdown */}
+                  <div className="relative border-l border-slate-200 pl-2 sm:pl-4" ref={sortRef}>
+                    <button
+                      type="button"
+                      onClick={() => setIsSortOpen(!isSortOpen)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 hover:border-[#B8860B] rounded-xl text-[11px] sm:text-xs font-medium text-slate-800 transition-colors shadow-2xs cursor-pointer focus:outline-none"
                     >
-                      <option value="default">Default sorting</option>
-                      <option value="price-low">Price: Low to High</option>
-                      <option value="price-high">Price: High to Low</option>
-                      <option value="newest">Newest Arrivals</option>
-                    </select>
+                      <span>{SORT_OPTIONS.find(o => o.value === sortBy)?.label || 'Default sorting'}</span>
+                      <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${isSortOpen ? 'rotate-180 text-[#E6004C]' : ''}`} />
+                    </button>
+
+                    {isSortOpen && (
+                      <div className="absolute right-0 top-[calc(100%+6px)] w-48 sm:w-52 bg-white border border-[#E8D89A]/80 rounded-2xl shadow-xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                        <div className="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3 py-1 border-b border-slate-100 mb-1">
+                          Sort Products By
+                        </div>
+                        {SORT_OPTIONS.map(opt => {
+                          const isSelected = sortBy === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setSortBy(opt.value);
+                                setIsSortOpen(false);
+                              }}
+                              className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+                                isSelected 
+                                  ? 'bg-rose-50 text-[#E6004C]' 
+                                  : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
+                              }`}
+                            >
+                              <span>{opt.label}</span>
+                              {isSelected && <Check className="w-3.5 h-3.5 text-[#E6004C]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                 </div>
@@ -555,16 +640,34 @@ export default function ShopPage() {
               {/* Categories */}
               <div className="space-y-2 pt-2 border-t border-slate-200">
                 <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">Categories</label>
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:border-[#B8860B] font-sans"
-                >
-                  <option value="All">All Categories</option>
-                  {categories.map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
-                </select>
+                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory('All')}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+                      selectedCategory === 'All' ? 'bg-[#E6004C] text-white shadow-xs' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    <span>All Categories</span>
+                    {selectedCategory === 'All' && <Check className="w-3.5 h-3.5 text-white" />}
+                  </button>
+                  {categories.map(cat => {
+                    const isSel = selectedCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat.id)}
+                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+                          isSel ? 'bg-[#E6004C] text-white shadow-xs' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        <span>{cat.name}</span>
+                        {isSel && <Check className="w-3.5 h-3.5 text-white" />}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Stock Status */}
