@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Product } from '@/lib/types';
 import { ShoppingCart, ShieldCheck, UserCheck, CheckCircle2, X } from 'lucide-react';
 import { getImageUrl } from '@/lib/api';
@@ -12,6 +12,14 @@ interface ProductModalProps {
 }
 
 export default function ProductModal({ product, onClose, onAddToCart }: ProductModalProps) {
+  // Lock body scroll when modal is active to prevent background scrolling
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, []);
+
   // Use product.images if available, otherwise just use product.image_url as a fallback array
   const images = (product.images && product.images.length > 0)
     ? product.images
@@ -27,12 +35,12 @@ export default function ProductModal({ product, onClose, onAddToCart }: ProductM
     
     return (
       <div className="mt-8">
-        <h4 className="text-sm font-bold text-slate-900 uppercase tracking-widest mb-3">Specifications</h4>
+        <h4 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-3">Specifications</h4>
         <div className="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
           {Object.entries(product.attributes).map(([key, value]) => (
             <div key={key} className="flex flex-col border-b border-slate-100 pb-2">
-              <span className="text-slate-400 capitalize text-xs tracking-wider font-medium">{key}</span>
-              <span className="text-slate-800 font-medium">{String(value)}</span>
+              <span className="text-slate-400 capitalize text-[11px] tracking-wider font-medium">{key}</span>
+              <span className="text-slate-800 font-medium text-xs sm:text-sm">{String(value)}</span>
             </div>
           ))}
         </div>
@@ -41,22 +49,23 @@ export default function ProductModal({ product, onClose, onAddToCart }: ProductM
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-12">
-      {/* Backdrop */}
+    <div className="fixed inset-0 z-[500] flex items-center justify-center p-0 sm:p-6 md:p-10">
+      {/* Heavy Backdrop to completely cover background page */}
       <div 
-        className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-slate-950/85 backdrop-blur-md transition-opacity z-[499]"
         onClick={onClose}
       />
       
       {/* Modal Container */}
-      <div className="relative w-full max-w-5xl bg-white rounded-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full h-full sm:h-auto sm:max-h-[92vh] max-w-5xl bg-white rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col z-[500] animate-in fade-in zoom-in-95 duration-200">
         
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 p-2 bg-white/80 hover:bg-white text-slate-500 hover:text-slate-800 rounded-full shadow-sm transition-colors"
+          className="absolute top-4 right-4 z-[510] p-2.5 bg-white text-slate-700 hover:text-black rounded-full shadow-lg border border-slate-200/80 transition-all hover:scale-110 cursor-pointer"
+          aria-label="Close details"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5 stroke-[2.5]" />
         </button>
 
         <div className="flex flex-col md:flex-row h-full overflow-y-auto w-full">

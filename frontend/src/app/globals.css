@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════
-   MISSAMMA HANDLOOMS — Complete Design System
+   VARNAM HANDLOOMS — Complete Design System
    Palette: Gold #B8860B · Red #F60944 · Cream #F8E7B9 · White #fff
    Fonts:   Georgia serif (headings) · Arial sans-serif (body)
    ═══════════════════════════════════════════════════════════════ */
@@ -64,6 +64,14 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Modern Classy Number & Price Formatting ────────────────── */
+.font-numeric, .font-sans-nums, .font-mono {
+  font-family: Arial, Helvetica, 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  font-variant-numeric: lining-nums tabular-nums !important;
+  font-feature-settings: "lnum" 1, "tnum" 1 !important;
+  letter-spacing: -0.02em;
 }
 
 h1, h2, h3, h4, h5, h6 {

@@ -536,7 +536,7 @@ export default function StorefrontPage() {
             <img
               className="ms-hero-bg"
               src="/aashadam-hero.png"
-              alt="Missamma Aashadam Sale — Flat 90% OFF on 2nd Saree"
+              alt="Varnam Handlooms Aashadam Sale — Flat 90% OFF on 2nd Saree"
             />
           </div>
         </div>
@@ -965,7 +965,7 @@ export default function StorefrontPage() {
             <div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', marginBottom: '16px', background: '#FFFDF6', padding: '6px 14px', borderRadius: '12px', border: '1px solid #E8D89A' }}>
                 <img
-                  src="/varnam-peacock-logo.png"
+                  src="/Logo Varnam Handlooms.svg"
                   alt="Varnam Handlooms Logo"
                   style={{ height: '64px', width: 'auto', objectFit: 'contain' }}
                 />

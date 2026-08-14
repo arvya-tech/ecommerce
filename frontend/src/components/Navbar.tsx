@@ -122,11 +122,11 @@ export default function Navbar({
           max-width: 1360px;
           margin: 0 auto;
           padding: 0 40px;
-          display: grid;
-          grid-template-columns: 1fr auto 1fr;
+          display: flex;
           align-items: center;
-          height: 52px;
-          gap: 16px;
+          justify-content: space-between;
+          height: 56px;
+          position: relative;
         }
 
         /* left nav — desktop */
@@ -148,8 +148,40 @@ export default function Navbar({
         }
         .ms-top-nav-link:hover { color: #E6004C; }
 
-        /* logo */
-        .ms-logo-wrap { text-align: center; text-decoration: none; display: inline-block; }
+        /* logo — Guaranteed 100% Optical & Geometric Center in Main Header */
+        .ms-header-logo-wrap {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 10;
+        }
+        .ms-header-logo-wrap img {
+          height: 52px;
+          width: auto;
+          display: block;
+          margin: 0 auto;
+          object-fit: contain;
+          filter: drop-shadow(0 2px 4px rgba(0,0,0,0.06));
+        }
+
+        /* Drawer logo */
+        .ms-drawer-logo-wrap {
+          display: inline-flex;
+          align-items: center;
+          text-decoration: none;
+          position: relative;
+        }
+        .ms-drawer-logo-wrap img {
+          height: 42px;
+          width: auto;
+          display: block;
+          object-fit: contain;
+        }
 
         /* right tools */
         .ms-right-tools {
@@ -157,6 +189,7 @@ export default function Navbar({
           align-items: center;
           justify-content: flex-end;
           gap: 12px;
+          margin-left: auto;
         }
         .ms-tool-btn {
           background: none;
@@ -366,64 +399,133 @@ export default function Navbar({
         }
         .ms-search-close:hover { color: #F60944; }
 
-        /* Mobile menu */
-        .ms-mobile-menu {
+        /* Left Slide Drawer & Search Panel */
+        .ms-drawer-backdrop {
           position: fixed;
           inset: 0;
+          background: rgba(0,0,0,0.55);
+          backdrop-filter: blur(3px);
+          z-index: 290;
+          animation: fadeIn 0.25s ease;
+        }
+        .ms-left-drawer {
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          width: 100%;
+          max-width: 380px;
           background: #fff;
-          z-index: 200;
+          z-index: 300;
           overflow-y: auto;
-          padding: 20px 0 40px;
+          box-shadow: 8px 0 35px rgba(0,0,0,0.2);
+          display: flex;
+          flex-direction: column;
+          animation: slideFromLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideFromLeft {
+          from { transform: translateX(-100%); }
+          to { transform: translateX(0); }
+        }
+        .ms-drawer-search-box {
+          padding: 16px 20px;
+          background: #FFFDF6;
+          border-bottom: 1px solid #F0E8D0;
+        }
+        .ms-drawer-search-input-wrap {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          background: #fff;
+          border: 1.5px solid #E8D89A;
+          border-radius: 12px;
+          padding: 10px 14px;
+          box-shadow: 0 2px 8px rgba(184,134,11,0.08);
+          transition: border-color 0.2s;
+        }
+        .ms-drawer-search-input-wrap:focus-within {
+          border-color: #B8860B;
+          box-shadow: 0 4px 12px rgba(184,134,11,0.15);
+        }
+        .ms-drawer-search-input {
+          flex: 1;
+          border: none;
+          outline: none;
+          font-family: Arial, sans-serif;
+          font-size: 13px;
+          color: #1a1a1a;
+          background: transparent;
+        }
+        .ms-search-tag {
+          display: inline-block;
+          padding: 4px 10px;
+          background: #fff;
+          border: 1px solid #e0d4b0;
+          border-radius: 20px;
+          font-size: 10px;
+          font-weight: 700;
+          color: #666;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+        .ms-search-tag:hover {
+          background: #B8860B;
+          color: #fff;
+          border-color: #B8860B;
         }
         .ms-mobile-close {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 0 20px 20px;
+          padding: 16px 20px;
           border-bottom: 1px solid #f0e8d0;
-          margin-bottom: 8px;
+          background: #fff;
         }
         .ms-mobile-nav-link {
-          display: block;
-          padding: 15px 20px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 15px 24px;
           font-family: Arial, sans-serif;
-          font-size: 14px;
+          font-size: 13px;
           font-weight: 600;
           color: #222;
           text-transform: uppercase;
           letter-spacing: 0.5px;
           border-bottom: 1px solid rgba(184,134,11,0.08);
           text-decoration: none;
-          background: none;
-          border-left: none;
-          border-right: none;
-          border-top: none;
-          width: 100%;
           text-align: left;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          transition: color .2s;
+          transition: all .2s ease;
         }
-        .ms-mobile-nav-link:hover { color: #B8860B; background: #fffaf5; }
+        .ms-mobile-nav-link:hover { color: #B8860B; background: #FFFDF6; padding-left: 28px; }
 
         @media (max-width: 900px) {
+          .ms-header-inner {
+            padding: 0 16px !important;
+            height: 56px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+          }
           .ms-left-nav { display: none !important; }
           .ms-login-text { display: none !important; }
+          .ms-login-btn { display: none !important; }
+          .ms-cart-price { display: none !important; }
           .ms-cat-nav { display: none !important; }
-          .ms-mobile-toggle { display: flex !important; }
+          .ms-mobile-toggle { display: flex !important; align-items: center; justify-content: flex-start; }
+          .ms-header-logo-wrap img { height: 44px !important; max-width: 180px !important; }
+          .ms-right-tools { gap: 10px !important; margin-left: auto !important; }
         }
         @media (min-width: 901px) {
           .ms-mobile-toggle { display: none !important; }
         }
       `}</style>
 
-      {/* ── 1. MAIN HEADER ROW — Exact Missamma Header Structure ─────────── */}
+      {/* ── 1. MAIN HEADER ROW — Varnam Header Structure ─────────── */}
       <header className={`ms-main-header${scrolled ? ' scrolled' : ''}`}>
         <div className="ms-header-inner">
 
-          {/* Left: About Us / Our Showrooms */}
+          {/* Left: About Us / Our Showrooms (Desktop) */}
           <div className="ms-left-nav">
             <Link href="/about" className="ms-top-nav-link">About Us</Link>
             <a href="#" className="ms-top-nav-link">Our Showrooms</a>
@@ -432,22 +534,21 @@ export default function Navbar({
           {/* Mobile hamburger */}
           <button
             className="ms-tool-btn ms-mobile-toggle"
-            onClick={() => setMobileOpen(true)}
+            onClick={() => { setMobileOpen(true); }}
             aria-label="Open menu"
           >
             <Menu style={{ width: '22px', height: '22px' }} />
           </button>
 
-          {/* Center: Brand Logo */}
-          <Link href="/" className="ms-logo-wrap" style={{ display: 'inline-block', textDecoration: 'none' }}>
+          {/* Center: Brand Logo — Guaranteed 100% Center */}
+          <Link href="/" className="ms-header-logo-wrap">
             <img
-              src="/varnam-peacock-logo.png"
+              src="/Logo Varnam Handlooms.svg"
               alt="Varnam Handlooms Logo"
-              style={{ height: '56px', width: 'auto', display: 'block', margin: '0 auto', objectFit: 'contain', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.06))' }}
             />
           </Link>
 
-          {/* Right: Login / Register → Search → Wishlist → Cart (Exact Image 1 Order) */}
+          {/* Right: Login / Register → Search → Wishlist → Cart */}
           <div className="ms-right-tools">
 
             {/* Account / Login */}
@@ -504,8 +605,12 @@ export default function Navbar({
               </Link>
             )}
 
-            {/* Search */}
-            <button className="ms-tool-btn" onClick={() => setSearchOpen(true)} aria-label="Search">
+            {/* Search — Opens Left Slide Drawer with Search Bar focused */}
+            <button 
+              className="ms-tool-btn" 
+              onClick={() => { setMobileOpen(true); setTimeout(() => searchRef.current?.focus(), 150); }} 
+              aria-label="Search products"
+            >
               <Search style={{ width: '17px', height: '17px' }} />
             </button>
 
@@ -520,7 +625,7 @@ export default function Navbar({
               onClick={onOpenCart} 
               className="ms-tool-btn cursor-pointer" 
               aria-label="Shopping cart" 
-              style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '12px' }}
+              style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
             >
               <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
                 <ShoppingCart style={{ width: '18px', height: '18px' }} />
@@ -546,7 +651,7 @@ export default function Navbar({
                   {cartCount}
                 </span>
               </div>
-              <span style={{ fontFamily: 'Arial, sans-serif', fontSize: '12px', fontWeight: 600, color: '#333', marginLeft: '4px' }}>
+              <span className="ms-cart-price" style={{ fontFamily: 'Arial, sans-serif', fontSize: '12px', fontWeight: 600, color: '#333', marginLeft: '4px' }}>
                 ₹{cartTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </button>
@@ -579,83 +684,127 @@ export default function Navbar({
         </nav>
       </header>
 
-      {/* ── SEARCH OVERLAY ────────────────────────────────────────────── */}
-      {searchOpen && (
-        <div className="ms-search-overlay" onClick={() => setSearchOpen(false)}>
-          <div className="ms-search-box" onClick={e => e.stopPropagation()}>
-            <Search style={{ width: '20px', height: '20px', color: '#B8860B', flexShrink: 0 }} />
-            <input
-              ref={searchRef}
-              className="ms-search-input"
-              type="text"
-              placeholder="Search for sarees, fabrics…"
-              value={searchVal}
-              onChange={e => setSearchVal(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }}
-            />
-            <button className="ms-search-close" onClick={() => setSearchOpen(false)}>
-              <X style={{ width: '20px', height: '20px' }} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ── MOBILE MENU ───────────────────────────────────────────────── */}
+      {/* ── LEFT SLIDE-OUT DRAWER MENU & SEARCH PANEL ─────────────────── */}
       {mobileOpen && (
-        <div className="ms-mobile-menu">
-          <div className="ms-mobile-close">
-            <Link href="/" className="ms-logo-wrap" onClick={() => setMobileOpen(false)}>
-              <span className="ms-logo-name" style={{ fontSize: '18px' }}>Missamma</span>
-              <span className="ms-logo-sub">Handlooms</span>
-            </Link>
-            <button
-              onClick={() => setMobileOpen(false)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: '#333' }}
-              aria-label="Close menu"
-            >
-              <X style={{ width: '24px', height: '24px' }} />
-            </button>
-          </div>
+        <>
+          {/* Backdrop Overlay */}
+          <div className="ms-drawer-backdrop" onClick={() => setMobileOpen(false)} />
 
-          {NAV_LINKS.map(link => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="ms-mobile-nav-link"
-              onClick={(e) => { handleNavClick(e, link); setMobileOpen(false); }}
-            >
-              {link.label}
-              {link.badge && (
-                <span className="ms-nav-badge" style={{ background: link.badgeBg }}>
-                  {link.badge}
-                </span>
-              )}
-            </a>
-          ))}
-
-          <div style={{ padding: '20px', borderTop: '1px solid #f0e8d0', marginTop: '8px' }}>
-            {currentUser ? (
-              <div>
-                <p style={{ fontFamily: 'Georgia, serif', fontSize: '14px', marginBottom: '4px', color: '#1a1a1a' }}>{currentUser.full_name}</p>
-                <p style={{ fontFamily: 'Arial, sans-serif', fontSize: '11px', color: '#888', marginBottom: '12px' }}>{currentUser.email}</p>
-                <button
-                  onClick={() => { setMobileOpen(false); onLogout(); }}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', cursor: 'pointer', color: '#F60944', fontSize: '13px', fontWeight: 700, padding: 0 }}
-                >
-                  <LogOut style={{ width: '16px', height: '16px' }} /> Sign Out
-                </button>
-              </div>
-            ) : (
+          {/* Left Slide Panel */}
+          <div className="ms-left-drawer">
+            {/* Header: Logo + Close */}
+            <div className="ms-mobile-close">
+              <Link href="/" className="ms-drawer-logo-wrap" onClick={() => setMobileOpen(false)}>
+                <img
+                  src="/Logo Varnam Handlooms.svg"
+                  alt="Varnam Handlooms Logo"
+                />
+              </Link>
               <button
-                onClick={() => { setMobileOpen(false); onOpenAuth(); }}
-                style={{ width: '100%', padding: '12px', background: '#1f1f1f', color: '#fff', border: 'none', borderRadius: '4px', fontFamily: 'Arial, sans-serif', fontSize: '12px', fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase', cursor: 'pointer' }}
+                onClick={() => setMobileOpen(false)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px', color: '#333' }}
+                aria-label="Close menu"
               >
-                Login / Register
+                <X style={{ width: '24px', height: '24px' }} />
               </button>
-            )}
+            </div>
+
+            {/* Prominent Search Bar Section inside Left Drawer */}
+            <div className="ms-drawer-search-box">
+              <div className="ms-drawer-search-input-wrap">
+                <Search style={{ width: '18px', height: '18px', color: '#B8860B', flexShrink: 0 }} />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  placeholder="Search for sarees, fabrics..."
+                  value={searchVal}
+                  onChange={e => setSearchVal(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && searchVal.trim()) {
+                      router.push(`/shop?search=${encodeURIComponent(searchVal.trim())}`);
+                      setMobileOpen(false);
+                    }
+                  }}
+                  className="ms-drawer-search-input"
+                />
+                {searchVal && (
+                  <button
+                    onClick={() => setSearchVal('')}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#888', padding: '2px', display: 'flex' }}
+                  >
+                    <X style={{ width: '14px', height: '14px' }} />
+                  </button>
+                )}
+              </div>
+
+              {/* Quick Search Suggestions */}
+              <div style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                <span style={{ fontSize: '10px', fontWeight: 800, color: '#B8860B', textTransform: 'uppercase', letterSpacing: '0.5px', marginRight: '2px' }}>
+                  Popular:
+                </span>
+                {['Mangalagiri', 'Kanchi Silk', 'Kota', 'Banarasi', 'Ashadam'].map(tag => (
+                  <button
+                    key={tag}
+                    type="button"
+                    className="ms-search-tag"
+                    onClick={() => {
+                      setSearchVal(tag);
+                      router.push(`/shop?search=${encodeURIComponent(tag)}`);
+                      setMobileOpen(false);
+                    }}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Navigation Links */}
+            <div style={{ display: 'flex', flexDirection: 'column', paddingTop: '4px', flex: 1 }}>
+              {NAV_LINKS.map(link => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="ms-mobile-nav-link"
+                  onClick={(e) => { handleNavClick(e, link); setMobileOpen(false); }}
+                >
+                  <span style={{ color: '#B8860B', fontSize: '10px' }}>✦</span>
+                  <span>{link.label}</span>
+                  {link.badge && (
+                    <span className="ms-nav-badge" style={{ background: link.badgeBg, position: 'relative', top: 0, left: 0, transform: 'none', marginLeft: 'auto' }}>
+                      {link.badge}
+                    </span>
+                  )}
+                </a>
+              ))}
+            </div>
+
+            {/* Account / User Section */}
+            <div style={{ padding: '20px 24px', borderTop: '1px solid #f0e8d0', background: '#FFFDF6' }}>
+              {currentUser ? (
+                <div>
+                  <p style={{ fontFamily: 'Georgia, serif', fontSize: '14px', marginBottom: '4px', color: '#1a1a1a' }}>{currentUser.full_name}</p>
+                  <p style={{ fontFamily: 'Arial, sans-serif', fontSize: '11px', color: '#888', marginBottom: '12px' }}>{currentUser.email}</p>
+                  <button
+                    onClick={() => { setMobileOpen(false); onLogout(); }}
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'none', border: 'none', cursor: 'pointer', color: '#F60944', fontSize: '13px', fontWeight: 700, padding: 0 }}
+                  >
+                    <LogOut style={{ width: '16px', height: '16px' }} /> Sign Out
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => { setMobileOpen(false); onOpenAuth(); }}
+                  style={{ width: '100%', padding: '12px', background: '#1f1f1f', color: '#fff', border: 'none', borderRadius: '8px', fontFamily: 'Arial, sans-serif', fontSize: '12px', fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase', cursor: 'pointer' }}
+                >
+                  Login / Register
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </>
   );
 }
+

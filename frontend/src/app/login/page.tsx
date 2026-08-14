@@ -124,7 +124,7 @@ export default function LoginPage() {
           <Link href="/" className="group">
             <div className="px-4 py-2 rounded-2xl bg-[#FFFDF6] border-2 border-[#E8D89A] shadow-sm group-hover:border-[#B8860B] transition-all flex items-center gap-2">
               <img
-                src="/varnam-peacock-logo.png"
+                src="/Logo Varnam Handlooms.svg"
                 alt="Varnam Handlooms Logo"
                 className="h-14 sm:h-16 w-auto object-contain transition-transform group-hover:scale-105"
               />

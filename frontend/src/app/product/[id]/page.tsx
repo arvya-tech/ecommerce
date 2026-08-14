@@ -148,7 +148,7 @@ export default function ProductDetailPage() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
         
-        {/* ── 1. BREADCRUMB & NAV ARROWS (Exact Missamma Match) ────────────────── */}
+        {/* ── 1. BREADCRUMB & NAV ARROWS (Exact Varnam Match) ────────────────── */}
         <div className="flex items-center justify-between text-xs font-sans text-slate-500 border-b border-slate-200/60 pb-4">
           <div className="flex items-center gap-2">
             <Link href="/" className="hover:text-slate-900">Home</Link>
@@ -169,7 +169,7 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        {/* ── 2. TOP MAIN SHOWCASE GRID (100% Missamma Ditto Match) ───────────── */}
+        {/* ── 2. TOP MAIN SHOWCASE GRID (100% Varnam Premium Match) ───────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           
           {/* Left Column: Saree Draped Showcase Image + Gallery Thumbnails */}

@@ -20,7 +20,7 @@ export default function Footer() {
           {/* Brand Logo Emblem */}
           <Link href="/" className="inline-flex items-center gap-3 p-2.5 bg-[#FFFDF6] border border-[#E8D89A] rounded-2xl shadow-sm hover:scale-105 transition-transform">
             <img
-              src="/varnam-peacock-logo.png"
+              src="/Logo Varnam Handlooms.svg"
               alt="Varnam Handlooms Logo"
               className="h-12 w-auto object-contain"
             />

@@ -119,7 +119,7 @@ export default function CartPage() {
         currency: 'INR',
         name: 'Varnam Handlooms',
         description: 'Pure Handloom Sarees Purchase',
-        image: '/varnam-peacock-logo.png',
+        image: '/Logo Varnam Handlooms.svg',
         order_id: rzpOrderId,
         handler: async function (response: any) {
           const rzpPaymentId = response.razorpay_payment_id || `pay_${Date.now()}`;
@@ -406,7 +406,7 @@ export default function CartPage() {
                 {/* Subtotal Row */}
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <span className="font-bold text-slate-700">Subtotal</span>
-                  <span className="font-extrabold text-slate-900 font-mono text-sm">
+                  <span className="font-extrabold text-slate-900 font-sans font-numeric text-base tracking-tight">
                     ₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -428,7 +428,7 @@ export default function CartPage() {
                 {/* Total Amount Row */}
                 <div className="flex items-center justify-between pt-2">
                   <span className="font-extrabold text-slate-900 text-sm">Total</span>
-                  <span className="font-extrabold text-[#E6004C] text-xl font-mono">
+                  <span className="font-extrabold text-[#E6004C] text-2xl font-sans font-numeric tracking-tight">
                     ₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>

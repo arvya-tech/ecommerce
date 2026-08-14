@@ -179,7 +179,7 @@ export default function CartDrawer({
               {/* Subtotal Row */}
               <div className="flex items-center justify-between pb-2 border-b border-[#F4E3C5]">
                 <span className="font-sans text-sm font-bold text-slate-800 uppercase tracking-wider">Subtotal:</span>
-                <span className="font-sans text-xl font-extrabold text-[#E6004C]">
+                <span className="font-sans font-numeric text-xl font-extrabold text-[#E6004C] tracking-tight">
                   ₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>

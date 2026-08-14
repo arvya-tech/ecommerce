@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 
 const offers = [
   { original: '₹2,000', pay: '₹200', save: '₹1,800' },
@@ -76,7 +77,7 @@ export default function OfferCalculator() {
         }
       `}</style>
 
-      <section className="relative max-w-6xl mx-4 sm:mx-auto my-8 p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-[#FFFDF8] via-[#F7F0E6] to-[#FFFDF6] border border-[#B8860B]/20 shadow-xs overflow-hidden">
+      <section className="relative max-w-6xl mx-4 sm:mx-auto my-8 p-5 sm:p-10 rounded-3xl bg-gradient-to-br from-[#FFFDF8] via-[#F7F0E6] to-[#FFFDF6] border border-[#B8860B]/20 shadow-xs overflow-hidden">
         {/* Decorative circle */}
         <div className="absolute -top-16 -right-16 w-36 h-36 rounded-full bg-[#B8860B]/5 pointer-events-none" />
 
@@ -100,10 +101,10 @@ export default function OfferCalculator() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
                 href="/collection/ashadam-sale"
-                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#B8860B] to-[#D4AA48] text-white text-xs font-bold uppercase tracking-wider shadow-md hover:scale-105 transition-all inline-flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#B8860B] to-[#D4AA48] text-white text-xs font-bold uppercase tracking-wider shadow-md hover:scale-105 transition-all inline-flex items-center justify-center gap-2"
               >
                 <span>Shop Sale</span>
-                <span className="text-sm">→</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 stroke-[2.5]" />
               </a>
               <a
                 href="/shop"
@@ -116,7 +117,7 @@ export default function OfferCalculator() {
 
           {/* Right: Savings Card */}
           <div className="md:col-span-5 w-full">
-            <div className="offer-card relative z-10 p-5 sm:p-6 rounded-2xl bg-white/95 border border-[#B8860B]/20 shadow-lg space-y-4">
+            <div className="offer-card relative z-10 p-4 sm:p-6 rounded-2xl bg-white/95 border border-[#B8860B]/20 shadow-lg space-y-4">
               
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
@@ -127,21 +128,24 @@ export default function OfferCalculator() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 items-center gap-2 text-center py-2">
-                <div>
+              <div className="grid grid-cols-3 items-end gap-1 sm:gap-2 text-center py-2">
+                <div className="flex flex-col items-center justify-center">
                   <small className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Original</small>
-                  <strong ref={originalRef} className="block font-sans text-xl sm:text-2xl font-extrabold text-slate-900">
+                  <strong ref={originalRef} className="block font-sans font-numeric text-base sm:text-2xl font-extrabold text-slate-900 leading-none h-7 flex items-center justify-center">
                     ₹2,000
                   </strong>
                 </div>
 
-                <div className="offer-arrow text-[#B8860B] text-xl font-bold">
-                  →
+                <div className="flex flex-col items-center justify-center">
+                  <small className="block text-[10px] text-transparent select-none uppercase mb-1">&nbsp;</small>
+                  <div className="offer-arrow text-[#B8860B] h-7 flex items-center justify-center">
+                    <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
+                  </div>
                 </div>
 
-                <div>
+                <div className="flex flex-col items-center justify-center">
                   <small className="block text-[10px] text-slate-400 font-bold uppercase mb-1">You Pay</small>
-                  <strong ref={payRef} className="block font-sans text-xl sm:text-2xl font-extrabold text-[#E6004C]">
+                  <strong ref={payRef} className="block font-sans font-numeric text-base sm:text-2xl font-extrabold text-[#E6004C] leading-none h-7 flex items-center justify-center">
                     ₹200
                   </strong>
                 </div>
