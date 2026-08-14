@@ -47,7 +47,6 @@ services:
     container_name: mte-backend
     ports:
       - "5010:5010"
-
     depends_on:
       - db
       - supertokens
@@ -58,6 +57,24 @@ services:
     restart: unless-stopped
     networks:
       - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: "https://demoecommerce.arvya.in"
+        NEXT_PUBLIC_APP_NAME: "Varnam Handlooms"
+    container_name: mte-frontend
+    ports:
+      - "3010:3010"
+
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - app-network
+
 
 networks:
   app-network:

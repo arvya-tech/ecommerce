@@ -18,12 +18,16 @@ def create_app():
     cors_origins_str = app.config.get("CORS_ORIGINS", "")
     
     origins = [
+        "https://demoecommerce.arvya.in",
+        "http://demoecommerce.arvya.in",
         "https://multitenant-e-commerce-rose.vercel.app",
         "http://localhost:3000",
+        "http://localhost:3010",
         "http://127.0.0.1:3000",
-        "http://68.183.88.7:3000",
+        "http://68.183.88.7:3010",
         "http://68.183.88.7:5010"
     ]
+
 
 
     

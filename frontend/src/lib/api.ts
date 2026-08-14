@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://68.183.88.7:5010';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://demoecommerce.arvya.in';
+
+
 
 
 export const getImageUrl = (url: string | undefined | null, fallback = '/sarees/saree_1.png') => {
