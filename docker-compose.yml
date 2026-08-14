@@ -20,7 +20,41 @@ services:
     environment:
       POSTGRESQL_CONNECTION_URI: "postgresql://supertokens:supertokens_local_pass@supertokens-db:5432/supertokens_core"
     ports:
-      - "3567:3567"
+      - "3570:3567"
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  db:
+    image: postgres:15-alpine
+    container_name: mte-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Arvya2025
+      POSTGRES_DB: ecommerce
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mte-backend
+    ports:
+      - "5010:5010"
+
+    depends_on:
+      - db
+      - supertokens
+    env_file:
+      - ./backend/.env
+    volumes:
+      - backend_uploads:/app/static/uploads/products
     restart: unless-stopped
     networks:
       - app-network
@@ -31,3 +65,5 @@ networks:
 
 volumes:
   supertokens_db_data:
+  db_data:
+  backend_uploads:

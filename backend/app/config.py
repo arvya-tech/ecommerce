@@ -22,16 +22,20 @@ class Config:
     SUPERTOKENS_CONNECTION_URI = os.getenv("SUPERTOKENS_CONNECTION_URI", "https://try.supertokens.io")
     SUPERTOKENS_API_KEY = os.getenv("SUPERTOKENS_API_KEY", "")
     SUPERTOKENS_APP_NAME = "MultiTenantEcommerce"
-    SUPERTOKENS_API_DOMAIN = os.getenv("API_DOMAIN", "http://localhost:5000")
-    SUPERTOKENS_WEBSITE_DOMAIN = os.getenv("WEBSITE_DOMAIN", "http://localhost:3000")
+    SUPERTOKENS_API_DOMAIN = os.getenv("API_DOMAIN", "http://68.183.88.7:5010")
+    SUPERTOKENS_WEBSITE_DOMAIN = os.getenv("WEBSITE_DOMAIN", "https://multitenant-e-commerce-rose.vercel.app")
+
 
     # Razorpay Gateway
     RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "rzp_test_mockKey12345")
     RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "mockSecretKey67890")
     
-    # Frontend Base URL for Partner Invitations
-    FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
+    # Frontend Base URL & CORS configuration
+    FRONTEND_URL = os.getenv("FRONTEND_URL", "https://multitenant-e-commerce-rose.vercel.app")
+    CORS_ORIGINS = os.getenv("CORS_ORIGINS", "")
+
 
     # Resend Email Integration
     RESEND_API_KEY = os.getenv("RESEND_API_KEY", "re_68xzcofc_Poqym5XrJteSBKbRdhBh97hX")
     FROM_EMAIL = os.getenv("FROM_EMAIL", "info@foundinglegals.com")
+

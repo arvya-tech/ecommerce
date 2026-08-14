@@ -8,5 +8,6 @@ from app import create_app
 app = create_app()
 
 if __name__ == "__main__":
-    print("Starting Enterprise Multi-Tenant E-Commerce REST API Server on port 5000...")
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    print("Starting Enterprise Multi-Tenant E-Commerce REST API Server on port 5010...")
+    app.run(host="0.0.0.0", port=5010, debug=True)
+

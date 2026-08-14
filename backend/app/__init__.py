@@ -13,8 +13,31 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
-    # Enable CORS for Next.js frontend
-    CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000"], supports_credentials=True)
+    # Enable CORS for frontend clients
+    frontend_url = app.config.get("FRONTEND_URL")
+    cors_origins_str = app.config.get("CORS_ORIGINS", "")
+    
+    origins = [
+        "https://multitenant-e-commerce-rose.vercel.app",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://68.183.88.7:3000",
+        "http://68.183.88.7:5010"
+    ]
+
+
+    
+    if cors_origins_str:
+        for o in cors_origins_str.split(","):
+            cleaned = o.strip()
+            if cleaned and cleaned not in origins:
+                origins.append(cleaned)
+                
+    if frontend_url and frontend_url not in origins:
+        origins.append(frontend_url.strip())
+    
+    CORS(app, origins=origins, supports_credentials=True)
+
 
     # Register API Blueprints
     app.register_blueprint(auth_bp)
