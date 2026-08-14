@@ -22,7 +22,7 @@ def bootstrap_db():
     db = SessionLocal()
     try:
         # Look for existing super admin
-        admin_email = os.getenv("SUPER_ADMIN_EMAIL", "koppanapavansai@gmail.com")
+        admin_email = os.getenv("SUPER_ADMIN_EMAIL", "info@arvya.in")
         admin = db.query(User).filter(User.role == UserRole.SUPER_ADMIN.value).first()
 
         if admin:

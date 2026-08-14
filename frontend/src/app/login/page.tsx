@@ -325,7 +325,7 @@ export default function LoginPage() {
               <div>
                 <button
                   type="button"
-                  onClick={() => { setEmail('koppanapavansai@gmail.com'); setPassword('Admin@123'); }}
+                  onClick={() => { setEmail('info@arvya.in'); setPassword('Admin@123'); }}
                   className="w-full h-11 border border-slate-200 rounded-lg text-xs font-medium font-sans text-slate-700 hover:border-black transition-all flex items-center justify-center gap-2 bg-white"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24">

@@ -5,7 +5,7 @@ load_dotenv()
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "super-secret-ecommerce-key-2026")
-    SUPER_ADMIN_EMAIL = os.getenv("SUPER_ADMIN_EMAIL", "admin@ecommerce.com").lower()
+    SUPER_ADMIN_EMAIL = os.getenv("SUPER_ADMIN_EMAIL", "info@arvya.in").lower()
     
     _raw_db_url = os.getenv(
         "DATABASE_URL", 
