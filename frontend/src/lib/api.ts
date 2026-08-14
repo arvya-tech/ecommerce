@@ -2,9 +2,6 @@ import axios from 'axios';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://demoecommerce.arvya.in';
 
-
-
-
 export const getImageUrl = (url: string | undefined | null, fallback = '/sarees/saree_1.png') => {
   const defaultFallback = '/sarees/saree_1.png';
   if (!url || url === 'null' || url === 'undefined' || url.trim() === '') return fallback || defaultFallback;

@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -16,7 +16,6 @@ COPY . .
 
 # Expose backend port
 EXPOSE 5010
-
 
 # Convert CRLF to LF for Unix script compatibility (prevents Windows-editing line crashes)
 RUN sed -i 's/\r$//' entrypoint.sh && chmod +x entrypoint.sh

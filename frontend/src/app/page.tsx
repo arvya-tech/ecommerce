@@ -204,29 +204,35 @@ export default function StorefrontPage() {
         @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
         .ms-skel{background:linear-gradient(90deg,#f5f0e8,#fffaf5,#f5f0e8);background-size:200% 100%;animation:shimmer 1.5s infinite}
 
-        /* ── HERO — Missamma style: padded container + rounded corners ── */
+        /* ── HERO — Master Aspect-Ratio Landscape Banner with Curved Edges ── */
         .ms-hero-wrap{
           background:#fff;
-          padding:24px clamp(36px,4.5vw,68px) 0;
-          margin-top: 12px;
-          width:100%;box-sizing:border-box;
+          padding:12px clamp(12px,2.5vw,36px) 0;
+          margin-top: 4px;
+          max-width: 1400px;
+          margin-left: auto;
+          margin-right: auto;
+          width:100%;
+          box-sizing:border-box;
         }
         .ms-hero-banner{
-          border-radius:14px;
+          border-radius:24px;
           overflow:hidden;
           line-height:0;
-          box-shadow:0 4px 24px rgba(0,0,0,0.10);
+          box-shadow:0 8px 28px rgba(0,0,0,0.07);
+          width: 100%;
+          aspect-ratio: 2.38 / 1;
         }
         .ms-hero-bg{
           width:100%;
-          min-height:520px;
-          max-height:620px;
+          height:100%;
           display:block;
           object-fit:cover;
+          object-position:center;
         }
         @media(max-width:600px){
-          .ms-hero-wrap{padding:10px 12px 0}
-          .ms-hero-banner{border-radius:10px}
+          .ms-hero-wrap{padding:8px 12px 0}
+          .ms-hero-banner{border-radius:14px;aspect-ratio: 1.95 / 1;}
         }
         .ms-hero-left{max-width:560px;flex:0 1 560px}
         .ms-hero-pill{

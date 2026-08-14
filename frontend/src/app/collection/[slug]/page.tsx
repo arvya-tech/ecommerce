@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -10,7 +10,14 @@ import ProductModal from '@/components/ProductModal';
 import api, { getAuthToken, removeAuthToken } from '@/lib/api';
 import { getCart, addToCartHelper, removeFromCartHelper, updateCartQuantityHelper } from '@/lib/cartHelper';
 import { Product, User, Category } from '@/lib/types';
-import { Grid3X3, Grid2X2, ArrowDown, SlidersHorizontal } from 'lucide-react';
+import { Grid3X3, Grid2X2, ArrowDown, SlidersHorizontal, X, ChevronDown, Check } from 'lucide-react';
+
+const SORT_OPTIONS = [
+  { value: 'default',    label: 'Default sorting' },
+  { value: 'price-low',  label: 'Price: Low to High' },
+  { value: 'price-high', label: 'Price: High to Low' },
+  { value: 'newest',     label: 'Newest Arrivals' },
+];
 
 /* ── Category Metadata ────────────────────────────────── */
 const META: Record<string, { name: string; desc: string }> = {
@@ -68,6 +75,20 @@ export default function CollectionPage() {
   const [gridCols, setGridCols] = useState<number>(3); // 3 or 4 cols
   const [catSearch, setCatSearch] = useState<string>('');
   const [isCatDropdownOpen, setIsCatDropdownOpen] = useState<boolean>(true);
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
+  const [isSortOpen, setIsSortOpen] = useState<boolean>(false);
+  const sortRef = useRef<HTMLDivElement>(null);
+
+  // Click outside to close sort dropdown
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+        setIsSortOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Modals & Cart
   const [cart, setCart] = useState<{ product: Product; quantity: number }[]>([]);
@@ -271,8 +292,8 @@ export default function CollectionPage() {
           
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             
-            {/* ── LEFT SIDEBAR FILTERS (Reference Image 2) ────────────────── */}
-            <aside className="sticky top-24 self-start space-y-8 bg-[#FFFDF8] p-6 rounded-2xl border border-[#E8D89A]/60 h-fit shadow-xs">
+            {/* ── LEFT SIDEBAR FILTERS (Desktop Only: Reference Image 2) ────────────────── */}
+            <aside className="hidden lg:block lg:sticky lg:top-[92px] self-start space-y-8 bg-[#FFFDF8] p-6 rounded-2xl border border-[#E8D89A]/60 h-fit shadow-xs">
               
               <div className="flex items-center justify-between pb-4 border-b border-slate-200">
                 <h3 className="font-serif font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -423,25 +444,39 @@ export default function CollectionPage() {
             <div className="lg:col-span-3 space-y-6">
               
               {/* Controls Bar (Results Count, Real-Time Show Per Page, Grid Switcher, Sorting) */}
-              <div className="sticky top-24 z-20 flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-[#E8D89A]/60 text-xs font-sans text-slate-600 shadow-sm">
+              <div className="sticky top-[52px] lg:top-[92px] z-30 flex items-center justify-between gap-2 p-2.5 sm:p-4 rounded-none lg:rounded-2xl bg-white border-b border-[#E8D89A]/80 lg:border lg:shadow-sm text-xs font-sans text-slate-600 transition-all">
                 
-                {/* Result Count */}
-                <div>
-                  Showing <span className="font-bold text-slate-900">1–{Math.min(products.length, perPage)}</span> of <span className="font-bold text-slate-900">{products.length}</span> Results
+                {/* Result Count & Mobile Filter Trigger */}
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileFilterOpen(true)}
+                    className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E6004C] text-white rounded-xl text-xs font-bold shadow-2xs hover:bg-[#c40040] transition-colors"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Filters</span>
+                    {(onSaleOnly || inStockOnly || priceMax < 37500) && (
+                      <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                    )}
+                  </button>
+
+                  <div className="text-[11px] sm:text-xs">
+                    Showing <span className="font-bold text-slate-900">1–{Math.min(products.length, perPage)}</span> of <span className="font-bold text-slate-900">{products.length}</span> <span className="hidden xs:inline">Results</span>
+                  </div>
                 </div>
 
                 {/* Right Tools Group */}
-                <div className="flex flex-wrap items-center gap-6">
+                <div className="flex items-center gap-2 sm:gap-6">
                   
-                  {/* Real-Time View Per Page Trigger */}
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-700">Show :</span>
+                  {/* Real-Time View Per Page Trigger (Hidden on Mobile) */}
+                  <div className="hidden lg:flex items-center gap-1.5 sm:gap-2">
+                    <span className="font-semibold text-slate-700 hidden sm:inline">Show :</span>
                     {[9, 12, 18, 24].map(num => (
                       <button
                         key={num}
                         type="button"
                         onClick={() => setPerPage(num)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                        className={`px-2 py-1 rounded-lg text-xs font-bold transition-all ${
                           perPage === num 
                             ? 'bg-[#E6004C] text-white shadow-2xs' 
                             : 'text-slate-600 hover:text-black hover:bg-slate-100'
@@ -452,8 +487,8 @@ export default function CollectionPage() {
                     ))}
                   </div>
 
-                  {/* Grid Column Switcher */}
-                  <div className="hidden sm:flex items-center gap-1.5 border-l border-slate-200 pl-4">
+                  {/* Grid Column Switcher (Hidden on Mobile) */}
+                  <div className="hidden lg:flex items-center gap-1.5 border-l border-slate-200 pl-4">
                     <button
                       type="button"
                       onClick={() => setGridCols(3)}
@@ -472,17 +507,45 @@ export default function CollectionPage() {
                     </button>
                   </div>
 
-                  {/* Sorting Dropdown */}
-                  <div className="border-l border-slate-200 pl-4">
-                    <select
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value)}
-                      className="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 outline-none focus:border-[#B8860B]"
+                  {/* Modern Interactive Sorting Dropdown */}
+                  <div className="relative border-l border-slate-200 pl-2 sm:pl-4" ref={sortRef}>
+                    <button
+                      type="button"
+                      onClick={() => setIsSortOpen(!isSortOpen)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 hover:border-[#B8860B] rounded-xl text-[11px] sm:text-xs font-medium text-slate-800 transition-colors shadow-2xs cursor-pointer focus:outline-none"
                     >
-                      <option value="default">Default sorting</option>
-                      <option value="price-low">Price: Low to High</option>
-                      <option value="price-high">Price: High to Low</option>
-                    </select>
+                      <span>{SORT_OPTIONS.find(o => o.value === sortBy)?.label || 'Default sorting'}</span>
+                      <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${isSortOpen ? 'rotate-180 text-[#E6004C]' : ''}`} />
+                    </button>
+
+                    {isSortOpen && (
+                      <div className="absolute right-0 top-[calc(100%+6px)] w-48 sm:w-52 bg-white border border-[#E8D89A]/80 rounded-2xl shadow-xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                        <div className="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400 px-3 py-1 border-b border-slate-100 mb-1">
+                          Sort Products By
+                        </div>
+                        {SORT_OPTIONS.map(opt => {
+                          const isSelected = sortBy === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setSortBy(opt.value);
+                                setIsSortOpen(false);
+                              }}
+                              className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+                                isSelected 
+                                  ? 'bg-rose-50 text-[#E6004C]' 
+                                  : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
+                              }`}
+                            >
+                              <span>{opt.label}</span>
+                              {isSelected && <Check className="w-3.5 h-3.5 text-[#E6004C]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                 </div>
@@ -554,6 +617,154 @@ export default function CollectionPage() {
         onRemoveItem={(id) => removeFromCartHelper(id)}
         onUpdateQuantity={(id, delta) => updateCartQuantityHelper(id, delta)}
       />
+
+      {/* ── MOBILE FILTER DRAWER MODAL ────────────────────────────────────── */}
+      {isMobileFilterOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end animate-in fade-in duration-200 lg:hidden">
+          <div className="w-full max-w-sm bg-[#FFFDF8] h-full overflow-y-auto p-6 flex flex-col justify-between space-y-6 shadow-2xl">
+            
+            {/* Drawer Header */}
+            <div className="space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+                <h3 className="font-serif font-bold text-lg text-slate-900 flex items-center gap-2">
+                  <SlidersHorizontal className="w-4 h-4 text-[#B8860B]" /> Filter Catalog
+                </h3>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setPriceMax(37500);
+                      setOnSaleOnly(false);
+                      setInStockOnly(false);
+                    }}
+                    className="text-[11px] text-[#B8860B] hover:underline font-semibold"
+                  >
+                    Reset All
+                  </button>
+                  <button
+                    onClick={() => setIsMobileFilterOpen(false)}
+                    className="p-1 rounded-full text-slate-400 hover:text-black hover:bg-slate-100"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Price Filter */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">Filter By Price</label>
+                  <span className="text-[10px] font-mono font-bold text-[#E6004C] bg-[#FFF5F8] px-2 py-0.5 rounded-full border border-rose-200">
+                    Max: ₹{priceMax.toLocaleString()}
+                  </span>
+                </div>
+
+                <input
+                  type="range"
+                  min={650}
+                  max={37500}
+                  step={500}
+                  value={priceMax}
+                  onChange={(e) => setPriceMax(Number(e.target.value))}
+                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#E6004C]"
+                />
+
+                <div className="flex items-center justify-between text-xs font-sans font-bold text-slate-700">
+                  <span className="px-3 py-1 rounded-full bg-[#FFFDF6] border border-[#E8D89A] text-[11px] font-mono">
+                    ₹650 — ₹{priceMax.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+
+              {/* Searchable Categories List inside Drawer */}
+              <div className="space-y-2 pt-2 border-t border-slate-200">
+                <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">Categories</label>
+                
+                <div className="relative mb-2">
+                  <input
+                    type="text"
+                    placeholder="Search Categories..."
+                    value={catSearch}
+                    onChange={(e) => setCatSearch(e.target.value)}
+                    className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:border-[#E6004C]"
+                  />
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+                </div>
+
+                <div className="max-h-40 overflow-y-auto space-y-1 pr-1 border-t border-slate-100 pt-2">
+                  {[
+                    { label: 'Banarasi Saree', slug: 'banarasi' },
+                    { label: 'Cotton Sarees', slug: 'cotton' },
+                    { label: 'Designer Saree', slug: 'designer' },
+                    { label: 'Discount Products', slug: 'ashadam-sale' },
+                    { label: 'Fancy Saree', slug: 'fancy' },
+                    { label: 'Mangalagiri Pattu Saree', slug: 'mangalagiri' },
+                    { label: 'Kanchi Silk Pattu Saree', slug: 'kanchi' },
+                    { label: 'Kota Saree', slug: 'kota' }
+                  ]
+                    .filter(item => item.label.toLowerCase().includes(catSearch.toLowerCase()))
+                    .map(item => {
+                      const isActive = slug === item.slug || (slug === 'ashadam-sale' && item.slug === 'ashadam-sale');
+                      return (
+                        <button
+                          key={item.slug}
+                          type="button"
+                          onClick={() => {
+                            setIsMobileFilterOpen(false);
+                            router.push(`/collection/${item.slug}`);
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                            isActive 
+                              ? 'bg-[#E6004C] text-white shadow-xs' 
+                              : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+
+              {/* Stock Status */}
+              <div className="space-y-3 pt-2 border-t border-slate-200">
+                <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">Stock Status</label>
+                <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={onSaleOnly}
+                    onChange={(e) => setOnSaleOnly(e.target.checked)}
+                    className="w-4 h-4 rounded-md accent-[#E6004C]"
+                  />
+                  <span>On Sale</span>
+                </label>
+                <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={inStockOnly}
+                    onChange={(e) => setInStockOnly(e.target.checked)}
+                    className="w-4 h-4 rounded-md accent-[#E6004C]"
+                  />
+                  <span>In Stock</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Apply Filters Footer CTA */}
+            <div className="pt-4 border-t border-slate-200 space-y-3">
+              <button
+                onClick={() => {
+                  fetchCategoryProducts();
+                  setIsMobileFilterOpen(false);
+                }}
+                className="w-full py-3.5 bg-[#E6004C] text-white rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-md hover:bg-[#c40040] transition-colors"
+              >
+                Apply Filters ({products.length} Sarees)
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
 
     </div>
   );

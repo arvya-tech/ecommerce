@@ -76,174 +76,87 @@ export default function OfferCalculator() {
         }
       `}</style>
 
-      <section style={{
-        position: 'relative',
-        maxWidth: '1240px',
-        margin: '0 auto 32px',
-        padding: '32px 36px',
-        borderRadius: '24px',
-        background: 'radial-gradient(circle at 92% 10%, rgba(184,134,11,.10), transparent 28%), linear-gradient(135deg, #fffaf5 0%, #f7f0e6 100%)',
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0,1fr) 310px',
-        alignItems: 'center',
-        gap: '32px',
-        overflow: 'hidden',
-        border: '1px solid rgba(184,134,11,.14)',
-        boxSizing: 'border-box',
-      }}>
+      <section className="relative max-w-6xl mx-4 sm:mx-auto my-8 p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-[#FFFDF8] via-[#F7F0E6] to-[#FFFDF6] border border-[#B8860B]/20 shadow-xs overflow-hidden">
         {/* Decorative circle */}
-        <div style={{
-          content: '""',
-          position: 'absolute',
-          width: '150px',
-          height: '150px',
-          borderRadius: '50%',
-          right: '-65px',
-          top: '-75px',
-          background: 'rgba(184,134,11,.05)',
-          pointerEvents: 'none',
-        }} />
+        <div className="absolute -top-16 -right-16 w-36 h-36 rounded-full bg-[#B8860B]/5 pointer-events-none" />
 
-        {/* Left: Text Content */}
-        <div style={{ position: 'relative', zIndex: 2 }}>
-          <span style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            padding: '7px 14px',
-            borderRadius: '999px',
-            background: '#1f1f1f',
-            color: '#e4b650',
-            fontSize: '10px',
-            fontWeight: 800,
-            letterSpacing: '1.6px',
-            textTransform: 'uppercase',
-            marginBottom: '14px',
-          }}>
-            ✦ Ashadam Sale
-          </span>
-
-          <h2 style={{
-            margin: '0 0 12px',
-            color: '#1f1f1f',
-            fontSize: 'clamp(26px, 3.2vw, 40px)',
-            lineHeight: 1.08,
-            fontWeight: 500,
-            letterSpacing: '-1px',
-            fontFamily: 'Georgia, serif',
-          }}>
-            Pair Two Sarees. Unlock{' '}
-            <span style={{ color: '#b8860b' }}>90% OFF.</span>
-          </h2>
-
-          <p style={{
-            maxWidth: '620px',
-            margin: 0,
-            color: '#69635d',
-            fontSize: '14px',
-            lineHeight: 1.65,
-          }}>
-            Select one saree from the Sale Collection and pair it with a matching-value saree from the Discount Collection. The second saree receives an exclusive 90% discount.
-          </p>
-
-          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginTop: '20px' }}>
-            <a href="#" style={{
-              minHeight: '36px',
-              padding: '10px 18px',
-              borderRadius: '999px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              textDecoration: 'none',
-              fontSize: '10px',
-              fontWeight: 800,
-              letterSpacing: '1px',
-              textTransform: 'uppercase',
-              background: 'linear-gradient(135deg, #b8860b, #d4aa48)',
-              color: '#fff',
-              boxShadow: '0 8px 18px rgba(184,134,11,.22)',
-              transition: 'transform .25s ease',
-            }}>
-              Shop Sale <span style={{ fontSize: '14px' }}>→</span>
-            </a>
-            <a href="#" style={{
-              minHeight: '36px',
-              padding: '10px 18px',
-              borderRadius: '999px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              textDecoration: 'none',
-              fontSize: '10px',
-              fontWeight: 800,
-              letterSpacing: '1px',
-              textTransform: 'uppercase',
-              background: 'rgba(255,255,255,.9)',
-              color: '#1f1f1f',
-              border: '1px solid rgba(184,134,11,.3)',
-              transition: 'transform .25s ease',
-            }}>
-              Shop Discount
-            </a>
-          </div>
-        </div>
-
-        {/* Right: Savings Card */}
-        <div className="offer-card" style={{
-          position: 'relative',
-          zIndex: 2,
-          padding: '22px',
-          borderRadius: '20px',
-          background: 'rgba(255,255,255,.94)',
-          border: '1px solid rgba(184,134,11,.14)',
-          boxShadow: '0 14px 35px rgba(40,30,16,.10)',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '18px' }}>
-            <span style={{ color: '#968d84', fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', fontWeight: 700 }}>
-              Example Savings
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center relative z-10">
+          
+          {/* Left: Text Content */}
+          <div className="md:col-span-7 space-y-4 text-left">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1F1F1F] text-[#E4B650] text-[10px] font-extrabold uppercase tracking-widest">
+              ✦ Ashadam Sale
             </span>
-            <span className="offer-badge" style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '8px 14px',
-              borderRadius: '999px',
-              background: 'linear-gradient(135deg, #b8860b, #d4aa48)',
-              color: '#fff',
-              fontSize: '11px',
-              fontWeight: 800,
-              boxShadow: '0 6px 16px rgba(184,134,11,.25)',
-            }}>
-              90% OFF
-            </span>
-          </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '10px' }}>
-            <div>
-              <small style={{ display: 'block', marginBottom: '4px', color: '#9b948d', fontSize: '10px' }}>Original</small>
-              <strong ref={originalRef} style={{ display: 'block', color: '#1f1f1f', fontSize: '24px', lineHeight: 1.1, fontWeight: 800 }}>
-                ₹2,000
-              </strong>
-            </div>
-            <div className="offer-arrow" style={{ color: '#b8860b', fontSize: '22px' }}>→</div>
-            <div style={{ textAlign: 'right' }}>
-              <small style={{ display: 'block', marginBottom: '4px', color: '#9b948d', fontSize: '10px' }}>You Pay</small>
-              <strong ref={payRef} style={{ display: 'block', color: '#1f1f1f', fontSize: '24px', lineHeight: 1.1, fontWeight: 800 }}>
-                ₹200
-              </strong>
+            <h2 className="font-serif text-2xl sm:text-4xl md:text-5xl font-medium text-slate-900 tracking-tight leading-tight">
+              Pair Two Sarees. Unlock{' '}
+              <span className="text-[#B8860B] font-semibold">90% OFF.</span>
+            </h2>
+
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl">
+              Select one saree from the Sale Collection and pair it with a matching-value saree from the Discount Collection. The second saree receives an exclusive 90% discount.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <a
+                href="/collection/ashadam-sale"
+                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#B8860B] to-[#D4AA48] text-white text-xs font-bold uppercase tracking-wider shadow-md hover:scale-105 transition-all inline-flex items-center gap-1.5"
+              >
+                <span>Shop Sale</span>
+                <span className="text-sm">→</span>
+              </a>
+              <a
+                href="/shop"
+                className="px-5 py-2.5 rounded-full bg-white/90 text-slate-900 border border-[#B8860B]/30 text-xs font-bold uppercase tracking-wider hover:bg-white transition-all inline-flex items-center"
+              >
+                Shop Discount
+              </a>
             </div>
           </div>
 
-          <div ref={savingRef} style={{
-            marginTop: '16px',
-            padding: '11px 12px',
-            borderRadius: '12px',
-            background: 'linear-gradient(135deg, #eef8ef, #e0f3e3)',
-            color: '#316d3a',
-            textAlign: 'center',
-            fontSize: '14px',
-            fontWeight: 800,
-          }}>
-            You Save ₹1,800
+          {/* Right: Savings Card */}
+          <div className="md:col-span-5 w-full">
+            <div className="offer-card relative z-10 p-5 sm:p-6 rounded-2xl bg-white/95 border border-[#B8860B]/20 shadow-lg space-y-4">
+              
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                  Example Savings
+                </span>
+                <span className="offer-badge px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#B8860B] to-[#D4AA48] text-white text-xs font-extrabold shadow-sm">
+                  90% OFF
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 items-center gap-2 text-center py-2">
+                <div>
+                  <small className="block text-[10px] text-slate-400 font-bold uppercase mb-1">Original</small>
+                  <strong ref={originalRef} className="block font-sans text-xl sm:text-2xl font-extrabold text-slate-900">
+                    ₹2,000
+                  </strong>
+                </div>
+
+                <div className="offer-arrow text-[#B8860B] text-xl font-bold">
+                  →
+                </div>
+
+                <div>
+                  <small className="block text-[10px] text-slate-400 font-bold uppercase mb-1">You Pay</small>
+                  <strong ref={payRef} className="block font-sans text-xl sm:text-2xl font-extrabold text-[#E6004C]">
+                    ₹200
+                  </strong>
+                </div>
+              </div>
+
+              <div
+                ref={savingRef}
+                className="py-2.5 px-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-center text-xs sm:text-sm font-extrabold"
+              >
+                You Save ₹1,800
+              </div>
+
+            </div>
           </div>
+
         </div>
       </section>
     </>
